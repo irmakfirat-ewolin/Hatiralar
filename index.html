@@ -116,9 +116,10 @@ textarea.fld{min-height:110px;resize:vertical}
   <section class="wrap">
     <div class="rbox">
       <h2>Rastgele bir hatıra</h2>
-      <p>Kimin sesini dinlemek istersin? Önce soru sesli okunur, sonra cevap çalar. Sen durdurana kadar rastgele devam eder.</p>
+      <p>Kimin sesini dinlemek istersin? Kayıtlar sen durdurana kadar rastgele çalar.</p>
       <div class="chips" id="rp"></div>
       <button class="btn pri" id="rgo"><span class="dice"><i style="left:4px;top:4px"></i><i style="left:10px;top:10px"></i><i style="right:4px;bottom:4px"></i></span> Rastgele dinle</button>
+      <label class="askq"><input type="checkbox" data-askq checked> Cevaplardan önce soruyu sesli oku</label>
       <p class="msg" id="rmsg" style="margin:8px 0 0"></p>
     </div>
   </section>
@@ -236,7 +237,7 @@ textarea.fld{min-height:110px;resize:vertical}
 .lnk{background:none;border:0;color:var(--red);min-height:44px;font-size:14px}
 </style>
   <div id="vr" hidden style="padding-top:18px">
-    <section class="wrap"><button class="btn" id="prgo" style="width:100%;min-height:48px;margin-bottom:14px">🎲 Rastgele dinle (soru + cevap)</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
+    <section class="wrap"><button class="btn" id="prgo" style="width:100%;min-height:48px;margin-bottom:14px">🎲 Rastgele dinle</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
     <section class="wrap hrec" id="prec">
     
     <div class="chips fch"></div>
@@ -304,7 +305,7 @@ textarea.fld{min-height:110px;resize:vertical}
     <p class="lead" id="vC"></p>
     <p class="vwarn">Şifreni sakın unutma! Kasadaki kayıtlar şifreli saklanır.</p>
   </div></header>
-  <div class="wrap" style="padding-top:16px"><button class="btn" id="vrnd" style="width:100%;min-height:48px;margin-bottom:12px">🎲 Rastgele dinle (soru + cevap)</button><div class="chips" id="vpp"></div></div>
+  <div class="wrap" style="padding-top:16px"><button class="btn" id="vrnd" style="width:100%;min-height:48px;margin-bottom:12px">🎲 Rastgele dinle</button><div class="chips" id="vpp"></div></div>
   <section class="wrap hrec" id="vrec" style="padding-top:12px">
     <div class="chips fch"></div>
     <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
@@ -345,7 +346,7 @@ textarea.fld{min-height:110px;resize:vertical}
 .lk{font:600 12px Inter;background:var(--rose);color:var(--plum);border-radius:99px;padding:2px 10px}
 </style>
     <div class="box" id="sHas" hidden style="margin-bottom:12px">
-      <h3 id="rh">Kayıtlar</h3>
+      <div class="rhrow"><h3 id="rh">Kayıtlar</h3><button class="btn spd" data-rate type="button">Hız 1×</button></div>
       <div id="recs"></div>
       <p class="msg" id="m4"></p>
     </div>
@@ -461,7 +462,7 @@ textarea.fld{min-height:110px;resize:vertical}
 
 <div class="lp" id="lp" hidden>
   <div class="lpt"><span id="lpP"></span><b id="lpQ"></b><span id="lpS"></span><div class="lpb"><i id="lpBar"></i></div></div>
-  <div class="lpc"><button class="btn" id="lpPause" aria-label="Duraklat">⏸</button><button class="btn" id="lpNext" aria-label="Sonraki">⏭</button><button class="btn" id="lpX" aria-label="Kapat">✕</button></div>
+  <div class="lpc"><button class="btn spd2" data-rate type="button">1×</button><button class="btn" id="lpPause" aria-label="Duraklat">⏸</button><button class="btn" id="lpNext" aria-label="Sonraki">⏭</button><button class="btn" id="lpX" aria-label="Kapat">✕</button></div>
 </div>
 
 <audio id="au" playsinline preload="metadata"></audio>
@@ -538,6 +539,10 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .ri .rt{flex:1;display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:4px 0;min-height:48px}
 .ri.playing{box-shadow:0 0 0 3px #4d9fff,0 0 16px rgba(77,159,255,.5)}.ri.playing .rp{background:#4d9fff;box-shadow:0 3px 0 #2a6fd1}
 .lall{width:100%;min-height:56px;font-size:17px;margin-top:4px}
+.rhrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.rhrow h3{margin:0!important}
+.spd{min-height:36px;font-size:13px;padding:4px 12px;border-radius:12px}
+.lpc .spd2{width:auto;min-width:50px;font-size:13px;padding:0 6px}
+.askq{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut);margin:8px 2px 12px;cursor:pointer}.askq input{width:22px;height:22px;accent-color:var(--plum);flex:none}
 .cch{margin-top:8px}.cch:empty{display:none}.pch{margin:0 0 8px}
 .ri .t span.own{font-weight:800;font-size:13.5px;filter:saturate(1.3) brightness(1.15)}
 .rng2 input[type=date]{width:100%;min-width:0;display:block;-webkit-appearance:none;appearance:none;font-size:15px;padding:8px 10px;min-height:44px}
@@ -675,7 +680,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="3.4 · 04.12.2026";
+const SURUM="3.6 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -781,7 +786,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
     st.items=it;
-    q('.rl').innerHTML=it.length?'<button class="btn pri lall" data-all>▶ Hepsini sırayla dinle (soru + cevap)</button>'+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
+    q('.rl').innerHTML=it.length?`<button class="btn pri lall" data-all>▶ Hepsini sırayla dinle</button><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   if(people)q('.pch').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const k=b.dataset.pp;if(!k)st.ps.clear();else st.ps.has(k)?st.ps.delete(k):st.ps.add(k);render()});
   q('.cch:not(.pch)').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
@@ -810,7 +815,7 @@ function playList(items,i,ask,shuf){plStop();if(!items.length)return;au.pause();
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
-  try{if(P0.ask){$('lpS').textContent='Soru okunuyor …';if(voice)await speak(qt);else await sleep(2500);if(PL!==P0)return;await sleep(500)}
+  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';if(voice)await speak(qt);else await sleep(2500);if(PL!==P0)return;await sleep(500)}
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
     if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;
     await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
@@ -1222,10 +1227,24 @@ try{loadVoices();if(SS){SS.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)
 $('vsel').addEventListener('change',e=>{voice=trv.find(v=>v.name==e.target.value)||voice;ls.set('voice',voice&&voice.name)});
 $('auto').checked=ls.get('auto',false);$('auto').addEventListener('change',e=>ls.set('auto',e.target.checked));
 function shush(){speaking=false;try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
+/* iPhone ilk heceyi yutmasın diye: önce sessiz kısa bir ısınma, araya küçük bir bekleme */
 function speak(t){return new Promise(res=>{if(!SS||!voice){res();return}
-  const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang||'tr-TR';u.rate=.95;u.pitch=1;
-  let ok=false;const fin=()=>{if(!ok){ok=true;speaking=false;$('sayl').textContent='Soruyu dinle';res()}};u.onend=fin;u.onerror=fin;
-  setTimeout(fin,t.length*110+3000);SS.cancel();speaking=true;$('sayl').textContent='Durdur';SS.speak(u)})}
+  const mk=(x,vol)=>{const u=new SpeechSynthesisUtterance(x);u.voice=voice;u.lang=voice.lang||'tr-TR';u.rate=.92;u.pitch=1;u.volume=vol;return u};
+  const u=mk(t,1);let ok=false;const fin=()=>{if(!ok){ok=true;speaking=false;$('sayl').textContent='Soruyu dinle';res()}};u.onend=fin;u.onerror=fin;
+  setTimeout(fin,t.length*110+4000);try{if(SS.speaking||SS.pending)SS.cancel()}catch(e){}
+  speaking=true;$('sayl').textContent='Durdur';
+  setTimeout(()=>{if(ok)return;try{SS.speak(mk(',',0));SS.speak(u)}catch(e){fin()}},300)})}
+const askQ=()=>ls.get('askQ',true);
+/* Oynatma hızı: 1× · 1,25× · 1,5× · 2× (her iki çalarda) */
+const RATES=[1,1.25,1.5,2];let rate=ls.get('rate',1);if(!RATES.includes(rate))rate=1;
+const rTxt=r=>String(r).replace('.',',')+'×';
+function applyRate(){for(const a of [au,lau]){a.defaultPlaybackRate=rate;a.playbackRate=rate;a.preservesPitch=true;a.webkitPreservesPitch=true}
+  document.querySelectorAll('[data-rate]').forEach(b=>b.textContent=(b.classList.contains('spd2')?'':'Hız ')+rTxt(rate))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];ls.set('rate',rate);applyRate()});
+for(const a of [au,lau])a.addEventListener('play',()=>{if(a.playbackRate!==rate)a.playbackRate=rate});
+applyRate();
+document.addEventListener('change',e=>{if(e.target.matches('[data-askq]')){ls.set('askQ',e.target.checked);document.querySelectorAll('[data-askq]').forEach(i=>i.checked=e.target.checked)}});
+document.querySelectorAll('[data-askq]').forEach(i=>i.checked=askQ());
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function unlock(){au.muted=true;if(!au.src)au.src=SIL;const p=au.play();if(p)p.then(()=>{if(au.src==SIL){au.pause();au.currentTime=0}au.muted=false}).catch(()=>{au.muted=false});else au.muted=false}
 $('say').addEventListener('click',()=>{if(speaking){shush();return}au.pause();speak(cur.t)});
