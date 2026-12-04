@@ -534,6 +534,7 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .lpc .spd2{width:auto;min-width:50px;font-size:13px;padding:0 6px}
 .pnote{margin:4px 2px 0!important;padding:8px 12px;border-radius:12px;background:light-dark(#fff3c4,#3b3560);color:var(--ink)!important;font-weight:700}
 .lrow{margin-top:4px}.lrow .lall{margin-top:0;font-size:16px;min-height:56px}
+.pcnt{display:block;font-size:11.5px!important;font-weight:700;color:var(--mut)!important;margin-top:2px}
 .askq{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut);margin:8px 2px 12px;cursor:pointer}.askq input{width:22px;height:22px;accent-color:var(--plum);flex:none}
 .cch{margin-top:8px}.cch:empty{display:none}.pch{margin:0 0 8px}
 .ri .t span.own{font-weight:800;font-size:13.5px;filter:saturate(1.3) brightness(1.15)}
@@ -687,7 +688,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="4.3 · 04.12.2026";
+const SURUM="4.5 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -696,7 +697,8 @@ const SURUM="4.3 · 04.12.2026";
    audio/{kayıt}            → ses dosyası (base64 parçalar; şifreliyse şifreli hâli)
    admin                    → yönetici açık anahtarı + şifreli gizli anahtar */
 let fdb=null,fauth=null,synced=0,subs=[];
-const P=new Map(),A=new Set(),M=new Map(),R=new Map(),T=new Map();let AQ=new Set();
+const P=new Map(),A=new Set(),M=new Map(),R=new Map(),T=new Map(),PLY=new Map();
+const playTxt=rid=>{const n=PLY.get(rid)||0;return n?`🎧 ${n} kez dinlendi`:'🎧 henüz dinlenmedi'};let AQ=new Set();
 const reidx=()=>{AQ=new Set([...A].map(k=>k.split(':').slice(0,2).join(':')))};
 const b64=buf=>{const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const ub64=s=>{const b=atob(s||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -728,6 +730,7 @@ function startSync(){stopSync();synced=0;$('boot').hidden=false;
   on('recs',s=>{A.clear();M.clear();R.clear();const v=s.val()||{};
     for(const p in v)for(const q in v[p])for(const r in v[p][q]){const k=p+':'+q+':'+r,m=v[p][q][r];A.add(k);R.set(k,m);M.set(k,{date:m.date||'',created:m.created||0,lock:!!m.lock,vault:m.vault||''})}
     reidx();if(synced<2)synced++;refresh()});
+  on('plays',s=>{PLY.clear();const v=s.val()||{};for(const id in v)PLY.set(id,+v[id]||0);document.querySelectorAll('[data-pc]').forEach(el=>el.textContent=playTxt(el.dataset.pc))});
   on('trash',s=>{T.clear();const v=s.val()||{};for(const id in v)T.set(id,{id,...v[id]});if(!$('home').hidden)admRender();if($('dT').classList.contains('on'))tRender()});
   on('vaults',s=>{V.clear();const v=s.val()||{};for(const id in v)V.set(id,{id,...v[id],pubB:ub64(v[id].pub),wpD:decW(v[id].wp)});vaultSweep();if(!$('home').hidden)renderHome()});
   on('admin',s=>{const v=s.val();ADM=v?{pub:ub64(v.pub),wp:decW(v.wp),wr:decW(v.wr),created:v.created}:null;if(!ADM)admPriv=null;if(!$('home').hidden)admRender()})}
@@ -793,7 +796,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
     st.items=it;
-    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
+    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span><small class="pcnt" data-pc="${esc(ridOf(x.k))}">${playTxt(ridOf(x.k))}</small></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   if(people)q('.pch').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const k=b.dataset.pp;if(!k)st.ps.clear();else st.ps.has(k)?st.ps.delete(k):st.ps.add(k);render()});
   q('.cch:not(.pch)').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
@@ -803,7 +806,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     if(e.target.closest('[data-all]')){lunlock();playList(st.items.slice(0,150),0,true);return}
     if(e.target.closest('[data-shuf]')){const it=st.items.filter(x=>!x.lock||admPriv||(x.vault&&VP.has(x.vault)));if(it.length)shuffle(it);return}
     const row=e.target.closest('.ri');if(!row)return;
-    if(e.target.closest('[data-play]')){const x=st.items.find(x=>x.k==row.dataset.k);if(PL&&PL.items.length==1&&PL.items[0].k==row.dataset.k){plStop();return}lunlock();playList([x],0,false);return}
+    if(e.target.closest('[data-play]')){const x=st.items.find(x=>x.k==row.dataset.k);if(PL&&PL.items.length==1&&PL.items[0].k==row.dataset.k){plStop();return}lunlock();playList([x],0,true);return}
     if(e.target.closest('[data-open]')){plStop();unlock();go(row.dataset.p);openQ(row.dataset.q,row.dataset.k,auto)}});
   return{render}}
 const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)openP(p,0,ptab)};
@@ -817,7 +820,7 @@ async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a
     else if(m.v==3&&VP.has(m.vault)){const o=VP.get(m.vault);dk=await crypto.subtle.decrypt(RSA,o.key,ub64(o.adm?m.wa:m.wv))}
     else throw new Error('kilitli');
     by=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(m.iv)},await aesWith(new Uint8Array(dk),'decrypt'),by)}
-  return{blob:new Blob([by],{type:m.type||a.type||'audio/mp4'}),s:m.s||0,e:m.e||null}}
+  return{blob:new Blob([by],{type:m.type||a.type||'audio/mp4'}),s:m.s||0,e:m.e||null,d:m.dur||0}}
 function markRow(k){document.querySelectorAll('.ri.playing').forEach(r=>r.classList.remove('playing'));if(k)document.querySelectorAll(`.ri[data-k="${CSS.escape(k)}"]`).forEach(r=>r.classList.add('playing'))}
 function playList(items,i,ask,shuf){plStop();if(!items.length)return;au.pause();PL={items,i,ask,shuf};$('lp').hidden=false;plStep()}
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
@@ -825,7 +828,7 @@ async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
   try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';if(voice){await speak(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
-    if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;
+    if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;P0.d=pb.d;
     await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
     lau.currentTime=pb.s||0;await lau.play();$('lpS').textContent=''}
   catch(e){if(PL!==P0)return;$('lpS').textContent=/kilitli/.test(e.message)?'Kasadaki kayıt – atlandı':'Bu kayıt açılamadı';await sleep(1500);plDone()}}
@@ -835,6 +838,7 @@ function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;
 function plStop(){PL=null;lau.pause();try{shush()}catch(e){}$('lp').hidden=true;markRow(null)}
 lau.addEventListener('timeupdate',()=>{if(!PL||lau.src==SIL)return;const s=PL.s||0,e=PL.e||lau.duration;if(isFinite(e)&&e>s)$('lpBar').style.width=Math.min(100,(lau.currentTime-s)/(e-s)*100)+'%';if(PL.e&&lau.currentTime>=PL.e-0.03&&!lau.paused){lau.pause();plDone()}});
 lau.addEventListener('ended',()=>{if(PL&&lau.src!=SIL)plDone()});
+track(lau,()=>PL&&PL.items[PL.i]?PL.items[PL.i].k:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
 lau.addEventListener('play',()=>{if(PL)$('lpPause').textContent='⏸'});lau.addEventListener('pause',()=>{if(PL)$('lpPause').textContent='▶'});
 $('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();return}if(lau.paused)lau.play().catch(()=>{});else lau.pause()});
 $('lpNext').addEventListener('click',()=>{if(!PL)return;try{shush()}catch(e){}lau.pause();PL.done=false;plDone()});
@@ -932,11 +936,20 @@ function rrender(){
   $('recs').innerHTML=recs.map((r,i)=>`<div class="rc${r.lock?(r.open?' opend':' lockd'):''}" data-i="${i}">${recs.length>1||r.lock?`<div class="rn">${recs.length>1?'Kayıt '+(i+1):''}${r.lock?`<span class="lk">${r.open?'🔓':'🔒'} ${esc(r.v==3?((V.get(r.vault)||{}).name||'Kasa'):'Şifreli')}${r.open?' · açık':' · kilitli'}</span>`:''}</div>`:''}
     <div class="pl"><button class="pp" data-a="play" aria-label="Oynat"><svg viewBox="0 0 24 24">${r.lock&&!r.open?LOCK:PLAY}</svg></button>
     <div class="sk"><input type="range" data-a="seek" min="0" max="1000" value="0" aria-label="Konum"><div class="tm"><span class="tc">0:00</span><span class="td">${r.dur?fmt(r.dur):''}</span></div></div></div>
+    <div class="pcnt" data-pc="${esc(ridOf(r.k))}" style="margin-top:6px">${playTxt(ridOf(r.k))}</div>
     <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?(r.v==3?'🔓 Kasadan çıkar':'Şifreyi kaldır'):'🔒 Kasaya koy'}</button><button class="btn" data-a="del">🗑 Sil</button></div></div>`).join('')}
 const row=i=>$('recs').querySelector(`.rc[data-i="${i}"]`);
 function icons(){recs.forEach((r,i)=>{const el=row(i);if(el)el.querySelector('svg').innerHTML=r.lock&&!r.open?LOCK:(i===act&&!au.paused)?PAUSE:PLAY})}
 /* Kesim kayıttan silinmez: sadece başlangıç (s) ve bitiş (e) noktası saklanır */
-const span=r=>{const s=r.s||0,e=r.e||(isFinite(au.duration)?au.duration:0);return[s,Math.max(e,s)]};
+const span=r=>{const s=r.s||0,e=r.e||(isFinite(au.duration)?au.duration:(r.dur?s+r.dur:0));return[s,Math.max(e,s)]};
+/* Dinlenme sayısı: kaydın en az %70'i gerçekten dinlenince bir kez sayılır (açıp kapatmak, ileri sarmak sayılmaz) */
+function countPlay(k){const rid=ridOf(k);PLY.set(rid,(PLY.get(rid)||0)+1);document.querySelectorAll(`[data-pc="${CSS.escape(rid)}"]`).forEach(el=>el.textContent=playTxt(rid));try{ref('plays/'+rid).transaction(n=>(n||0)+1)}catch(e){}}
+function track(el,getKey,getSpan){let k=null,acc=0,last=null,done=false;
+  el.addEventListener('timeupdate',()=>{if(el.src==SIL)return;const key=getKey();if(!key)return;if(key!==k){k=key;acc=0;last=null;done=false}
+    const t=el.currentTime;if(last!=null&&!el.paused){const d=t-last;if(d>0&&d<1.5)acc+=d}last=t;
+    const[s,e]=getSpan();const len=e-s;if(!done&&len>0.5&&acc>=0.7*len){done=true;countPlay(key)}});
+  el.addEventListener('seeking',()=>{last=null;if(done&&k&&el.currentTime<=getSpan()[0]+0.3){acc=0;done=false}});el.addEventListener('ended',()=>{k=null});el.addEventListener('emptied',()=>{k=null})}
+track(au,()=>act!=null&&recs[act]?recs[act].k:null,()=>span(recs[act]));
 function tick2(){if(act==null)return;const r=recs[act],el=row(act);if(!r)return;const[s,e]=span(r);
   if(e&&au.currentTime>=e-0.02&&!au.paused){au.pause();au.currentTime=s}
   if(!el)return;if(e>s){el.querySelector('[data-a=seek]').value=Math.max(0,au.currentTime-s)/(e-s)*1000;el.querySelector('.td').textContent=fmt(e-s)}el.querySelector('.tc').textContent=fmt(Math.max(0,au.currentTime-s))}
@@ -949,13 +962,13 @@ async function toStart(){const r=recs[act];await meta1();const[s,e]=span(r);if(a
 async function ensure(r){if(r.lock?r.enc:r.blob)return;$('m4').textContent='Ses yükleniyor …';
   try{const a=await getAudio(ridOf(r.k));if(r.lock)r.enc=a.bytes;else r.blob=new Blob([a.bytes],{type:r.type||a.type||'audio/mp4'});$('m4').textContent=''}
   catch(e){$('m4').textContent='Ses yüklenemedi: '+e.message;throw e}}
-$('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.rc').dataset.i,a=b.dataset.a;
-  if(a!='play'||!(act===i&&!au.paused))au.pause();
-  if(a=='play'&&!(act===i&&!au.paused))unlock();
+$('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.rc').dataset.i,a=b.dataset.a,wasPl=act===i&&!au.paused;
+  if(a!='play'||!wasPl)au.pause();
+  if(a=='play'&&!wasPl)unlock();
   const r=recs[i];
   try{if(['play','cut','del'].includes(a)&&!await need(i))return;if(a=='play'||a=='cut')await ensure(r)}catch(e){return}
   if(a=='lock'){try{await lockAction(i)}catch(e){$('m4').textContent='Olmadı: '+(e.message||e)}return}
-  if(a=='play'){if(speaking){shush();return}if(act===i&&!au.paused){au.pause();return}useRec(i);await toStart();
+  if(a=='play'){if(speaking){shush();return}if(wasPl){au.pause();return}useRec(i);await toStart();
     au.play().catch(()=>{})}
   if(a=='cut'){au.pause();editKey=r.k;edit(r.blob,r.s,r.e)}
   if(a=='del'){if(!b.dataset.s){sure(b,1,'Emin misin?');return}au.pause();b.textContent='Siliniyor …';
