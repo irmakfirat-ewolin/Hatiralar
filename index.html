@@ -437,6 +437,13 @@ textarea.fld{min-height:110px;resize:vertical}
 </form></div>
 
 
+<div class="dlg" id="dT"><form onsubmit="return false">
+  <h2>🗑 Çöp kutusu</h2>
+  <p class="msg" id="tC" style="margin:0"></p>
+  <div id="tL" class="kvl"></div>
+  <button type="button" class="btn pri" id="tX">Kapat</button>
+</form></div>
+
 <audio id="au" playsinline preload="metadata"></audio>
 
 <style>
@@ -507,6 +514,13 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .clock{color:#ff5d5d}
 .hdl,.hdl::after{background:#ff6b9d}
 .saved{color:var(--ok);font-weight:800}
+.ti{background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 2px 0 var(--line);display:grid;gap:4px}
+.ti .tq{font-size:14px}.ti small{color:var(--mut);font-size:12px}.ti.tnew{box-shadow:0 0 0 3px #ff5d5d,0 0 14px rgba(255,93,93,.5)}
+.tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.tb .btn{min-height:38px;font-size:12.5px;padding:4px}
+.btn.trb{flex-basis:100%}
+.btn.glow{box-shadow:0 0 0 3px #ff5d5d,0 0 18px rgba(255,93,93,.75);animation:glow2 1.6s ease-in-out infinite}
+@keyframes glow2{50%{box-shadow:0 0 0 3px #ffb03b,0 0 6px rgba(255,176,59,.5)}}
+.newb{background:#ff5d5d;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;margin-left:4px}
 html{touch-action:manipulation}
 .btn.big{width:100%;min-height:64px;font-size:20px;border-radius:20px}.btn.big2{min-height:56px;font-size:17px}
 .lnk3{display:block;text-align:center;margin-top:6px;font-size:14px;color:var(--plum);text-decoration:underline;font-weight:800;cursor:pointer;padding:10px 0}
@@ -607,7 +621,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="2.0 · 04.12.2026";
+const SURUM="2.2 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -616,7 +630,7 @@ const SURUM="2.0 · 04.12.2026";
    audio/{kayıt}            → ses dosyası (base64 parçalar; şifreliyse şifreli hâli)
    admin                    → yönetici açık anahtarı + şifreli gizli anahtar */
 let fdb=null,fauth=null,synced=0,subs=[];
-const P=new Map(),A=new Set(),M=new Map(),R=new Map();let AQ=new Set();
+const P=new Map(),A=new Set(),M=new Map(),R=new Map(),T=new Map();let AQ=new Set();
 const reidx=()=>{AQ=new Set([...A].map(k=>k.split(':').slice(0,2).join(':')))};
 const b64=buf=>{const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const ub64=s=>{const b=atob(s||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -648,6 +662,7 @@ function startSync(){stopSync();synced=0;$('boot').hidden=false;
   on('recs',s=>{A.clear();M.clear();R.clear();const v=s.val()||{};
     for(const p in v)for(const q in v[p])for(const r in v[p][q]){const k=p+':'+q+':'+r,m=v[p][q][r];A.add(k);R.set(k,m);M.set(k,{date:m.date||'',created:m.created||0,lock:!!m.lock,vault:m.vault||''})}
     reidx();if(synced<2)synced++;refresh()});
+  on('trash',s=>{T.clear();const v=s.val()||{};for(const id in v)T.set(id,{id,...v[id]});if(!$('home').hidden)admRender();if($('dT').classList.contains('on'))tRender()});
   on('vaults',s=>{V.clear();const v=s.val()||{};for(const id in v)V.set(id,{id,...v[id],pubB:ub64(v[id].pub),wpD:decW(v[id].wp)});if(!$('home').hidden)renderHome()});
   on('admin',s=>{const v=s.val();ADM=v?{pub:ub64(v.pub),wp:decW(v.wp),wr:decW(v.wr),created:v.created}:null;if(!ADM)admPriv=null;if(!$('home').hidden)admRender()})}
 function stopSync(){subs.forEach(r=>r.off());subs=[]}
@@ -755,14 +770,14 @@ $('addq').addEventListener('click',()=>{$('fQ').reset();$('dQ').classList.add('o
 $('fQ').addEventListener('submit',async e=>{e.preventDefault();const p=per();(p.extra=p.extra||[]).push({id:'c'+Date.now(),t:$('nQ').value.trim()});await saveP(p);$('dQ').classList.remove('on');cat=99;fil='hepsi';head();list()});
 
 /* ---- Profil ---- */
-function prof(){const p=per();$('fn').value=p.name||'';$('fsn').value=p.sur||'';$('fg').value=p.grp||'buyuk';$('fs').textContent='';sure($('fdel'),0)}
+function prof(){const p=per();$('fn').value=p.name||'';$('fsn').value=p.sur||'';$('fg').value=p.grp||'buyuk';$('fs').textContent='';sure($('fdel'),0);$('fdel').hidden=!admPriv}
 $('vp').addEventListener('submit',async e=>{e.preventDefault();const p=per();
   Object.assign(p,{name:$('fn').value.trim()||p.name,sur:$('fsn').value.trim(),grp:$('fg').value});cat=-1;
   await saveP(p);head();$('fs').textContent='✓ Kaydedildi'});
 function sure(b,on,txt){if(!b.dataset.t)b.dataset.t=b.textContent;if(on){b.dataset.s=1;b.textContent=txt}else{delete b.dataset.s;b.textContent=b.dataset.t}}
-$('fdel').addEventListener('click',async()=>{const b=$('fdel');if(!b.dataset.s){sure(b,1,'Emin misin? Tüm ses kayıtları da silinir – tekrar dokun');return}
+$('fdel').addEventListener('click',async()=>{const b=$('fdel');if(!admPriv)return;if(!b.dataset.s){sure(b,1,'Emin misin? Tüm ses kayıtları da silinir – tekrar dokun');return}
   const me=pid;b.textContent='Siliniyor …';
-  for(const k of [...A])if(k.startsWith(me+':'))await dropAudio(ridOf(k));
+  for(const k of [...A])if(k.startsWith(me+':'))await toTrash(k);
   await ref('recs/'+me).remove();await ref('persons/'+me).remove();P.delete(me);home()});
 
 /* ---- Soru sayfası ---- */
@@ -830,7 +845,7 @@ $('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]'
     au.play().catch(()=>{})}
   if(a=='cut'){au.pause();editKey=r.k;edit(r.blob,r.s,r.e)}
   if(a=='del'){if(!b.dataset.s){sure(b,1,'Emin misin?');return}au.pause();b.textContent='Siliniyor …';
-    await ref(pathOf(r.k)).remove();await dropAudio(ridOf(r.k));A.delete(r.k);M.delete(r.k);R.delete(r.k);reidx();head();await loadRecs();state('sNone');$('m4').textContent='Kayıt silindi'}});
+    await toTrash(r.k);head();await loadRecs();state('sNone');$('m4').textContent='Kayıt silindi'}});
 $('recs').addEventListener('input',async e=>{if(e.target.dataset.a!='seek')return;const i=+e.target.closest('.rc').dataset.i,r=recs[i];
   try{await need(i)&&await ensure(r)}catch(x){return}if(!(r.blob))return;useRec(i);await meta1();const[s,en]=span(r);au.currentTime=s+e.target.value/1000*(en-s)});
 $('recs').addEventListener('change',async e=>{if(e.target.dataset.a!='date')return;const r=recs[+e.target.closest('.rc').dataset.i];r.date=e.target.value;
@@ -943,6 +958,35 @@ async function vaultReset(vid){const v=V.get(vid);const pw=await askPw(`„${v.n
   for(const[k,m]of R)if(m.vault==vid){const dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));await ref(pathOf(k)+'/wv').set(b64(await crypto.subtle.encrypt(RSA,kp.publicKey,dk)))}
   await ref('vaults/'+vid).update({pub:b64(pub),wp:encW(await wrapB(pk,pw))});VP.delete(vid);$('amsg').textContent=`✓ „${v.name}“ kasasının şifresi değişti`}
 
+/* ---- Çöp kutusu: silinen kayıtlar yönetici kalıcı silene kadar burada durur ---- */
+async function toTrash(k){const m=R.get(k);if(!m)return;const[p,q,r]=k.split(':');const pr=P.get(p)||{};const{id,...po}=pr;
+  await ref('trash/'+r).set({key:k,m,pname:full(pr)||'?',q:qtext(pr,q),pobj:JSON.parse(JSON.stringify(po)),at:Date.now()});
+  await ref(pathOf(k)).remove();A.delete(k);M.delete(k);R.delete(k);reidx()}
+const tNew=()=>{const s=ls.get('trashSeen',0);let n=0;T.forEach(t=>{if(t.at>s)n++});return n};
+const dt2=ms=>{const d=new Date(ms);return dstr(d).split('-').reverse().join('.')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let tAu=null,tUrl=null,tCur=null;
+function tStop(){if(tAu){tAu.pause()}tCur=null;document.querySelectorAll('#tL [data-t=play]').forEach(b=>b.textContent='▶ Dinle')}
+function tRender(){const it=[...T.values()].sort((a,b)=>b.at-a.at);const seen=ls.get('trashSeen',0);
+  $('tC').textContent=it.length?it.length+' silinmiş kayıt. Sen kalıcı olarak silene kadar burada kalırlar.':'Çöp kutusu boş.';
+  $('tL').innerHTML=it.map(t=>`<div class="ti${t.at>seen?' tnew':''}"><b>${esc(t.pname)}</b>${t.m&&t.m.lock?' 🔒':''}<span class="tq">${esc(t.q)}</span>
+    <small>Kayıt: ${esc(dtr(t.m&&t.m.date||''))} · Silindi: ${esc(dt2(t.at))}</small>
+    <div class="tb"><button type="button" class="btn" data-t="play" data-id="${esc(t.id)}">▶ Dinle</button><button type="button" class="btn" data-t="back" data-id="${esc(t.id)}">↩ Geri al</button><button type="button" class="btn" data-t="del" data-id="${esc(t.id)}">Kalıcı sil</button></div></div>`).join('')}
+async function trashShow(){tRender();$('dT').classList.add('on');let mx=0;T.forEach(t=>{if(t.at>mx)mx=t.at});ls.set('trashSeen',Math.max(mx,ls.get('trashSeen',0)))}
+$('tX').addEventListener('click',()=>{tStop();$('dT').classList.remove('on');admRender()});
+$('tL').addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.id,t=T.get(id),a=b.dataset.t;if(!t)return;
+  try{
+  if(a=='play'){if(tCur==id&&tAu&&!tAu.paused){tStop();return}tStop();b.textContent='Yükleniyor …';
+    const au2=await getAudio(id);let by=au2.bytes;
+    if(t.m.lock){const dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(t.m.wa));by=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(t.m.iv)},await aesWith(new Uint8Array(dk),'decrypt'),by)}
+    if(tUrl)URL.revokeObjectURL(tUrl);tUrl=URL.createObjectURL(new Blob([by],{type:t.m.type||au2.type||'audio/mp4'}));
+    if(!tAu){tAu=new Audio();tAu.setAttribute('playsinline','');tAu.onended=tStop}
+    tAu.src=tUrl;tCur=id;b.textContent='⏸ Durdur';await tAu.play()}
+  if(a=='back'){tStop();b.textContent='…';const[p]=t.key.split(':');
+    if(!P.has(p)&&t.pobj)await ref('persons/'+p).set({extra:[],hid:[],...t.pobj});
+    await ref(pathOf(t.key)).set(t.m);await ref('trash/'+id).remove();T.delete(id);tRender();$('tC').textContent='✓ Kayıt geri alındı'}
+  if(a=='del'){if(!b.dataset.s){sure(b,1,'Emin misin?');return}tStop();await ref('trash/'+id).remove();await dropAudio(id);T.delete(id);tRender()}
+  }catch(err){b.textContent='Olmadı';$('tC').textContent='Hata: '+(err.message||err)}});
+
 /* ---- Yönetici ---- */
 function showCode(code){return new Promise(res=>{$('rcC').textContent=code;$('rcOk').checked=false;$('rcGo').disabled=true;$('rcM').textContent='';$('dR').classList.add('on');
   $('rcOk').onchange=()=>$('rcGo').disabled=!$('rcOk').checked;
@@ -968,12 +1012,13 @@ async function admNewCode(){const code=newCode();ADM.wr=await wrapB(await crypto
 function admRender(){const B=(id,t,c)=>`<button class="btn ${c||''}" data-ad="${id}">${t}</button>`;
   if(!ADM){$('ast').textContent='Kasaların çalışması için önce bir yönetici şifresi belirle. Bu şifre bütün kasaları açar.';$('abtn').innerHTML=B('setup','Yönetici şifresi belirle','pri')}
   else if(!admPriv){$('ast').textContent='Yönetici şifresi belirlendi. Giriş yapınca bütün kasalar senin için açılır.';$('abtn').innerHTML=B('login','Yönetici girişi','pri')+B('forgot','Şifremi unuttum')}
-  else{$('ast').textContent='Yönetici modu açık – bütün kasalar açık. Unutulan kasa şifresini aşağıdan yenileyebilirsin.';$('abtn').innerHTML=B('logout','Yönetici modundan çık','pri')+B('change','Şifreyi değiştir')+B('code','Yeni kurtarma kodu')+(V.size?'<p class="msg" style="flex-basis:100%;margin:6px 0 0">Kasalar:</p>':'')+vlist().map(v=>B('vo:'+esc(v.id),'🔓 „'+esc(v.name)+'“ aç ve dinle','pri')+B('vr:'+esc(v.id),'„'+esc(v.name)+'“ şifresini yenile')).join('')}
+  else{$('ast').textContent='Yönetici modu açık – bütün kasalar açık. Unutulan kasa şifresini aşağıdan yenileyebilirsin.';const nn=tNew();$('abtn').innerHTML=`<button class="btn trb${nn?' glow':''}" data-ad="trash">🗑 Çöp kutusu (${T.size})${nn?` <span class="newb">${nn} yeni</span>`:''}</button>`+B('logout','Yönetici modundan çık','pri')+B('change','Şifreyi değiştir')+B('code','Yeni kurtarma kodu')+(V.size?'<p class="msg" style="flex-basis:100%;margin:6px 0 0">Kasalar:</p>':'')+vlist().map(v=>B('vo:'+esc(v.id),'🔓 „'+esc(v.name)+'“ aç ve dinle','pri')+B('vr:'+esc(v.id),'„'+esc(v.name)+'“ şifresini yenile')).join('')}
   const u=fauth&&fauth.currentUser;let used=0;R.forEach(m=>used+=(m.size||0)*1.34);
   $('acct').textContent=u?`Kullanılan alan: ${(used/1048576).toFixed(used>1048576*10?0:1)} MB / 1024 MB`:''}
 $('acct').addEventListener('click',e=>{if(e.target.closest('[data-ad=signout]')){admPriv=null;fauth.signOut()}});
 $('abtn').addEventListener('click',async e=>{const b=e.target.closest('[data-ad]');if(!b)return;$('amsg').textContent='';const a=b.dataset.ad;
   if(a=='signout'){admPriv=null;fauth.signOut();return}
+  if(a=='trash'){trashShow();return}
   if(a.startsWith('vo:')){vaultShow(a.slice(3));return}
   if(a.startsWith('vr:')){try{await vaultReset(a.slice(3))}catch(err){$('amsg').textContent='Hata: '+(err.message||err)}return}
   const F={setup:admSetup,login:admLogin,forgot:admForgot,change:admChange,code:admNewCode}[a];
