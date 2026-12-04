@@ -688,7 +688,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="4.1 · 04.12.2026";
+const SURUM="4.2 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -811,7 +811,7 @@ const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)open
 /* ---- Dinleme çalar: tek kayıt ya da „hepsini sırayla“ (her cevaptan önce soru okunur) ---- */
 const lau=new Audio();lau.setAttribute('playsinline','');let PL=null,lurl=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function lunlock(){lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
+function lunlock(){try{ttsUnlock()}catch(e){}lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
 async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a=await getAudio(ridOf(k));let by=a.bytes;
   if(m.lock){let dk;
     if(admPriv)dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));
@@ -824,7 +824,7 @@ function playList(items,i,ask,shuf){plStop();if(!items.length)return;au.pause();
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
-  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';if(voice)await speak(qt);else await sleep(2500);if(PL!==P0)return;await sleep(500)}
+  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';if(voice){await speak(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
     if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;
     await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
@@ -1235,9 +1235,12 @@ $('vsel').addEventListener('change',e=>{voice=trv.find(v=>v.name==e.target.value
 $('auto').checked=ls.get('auto',false);$('auto').addEventListener('change',e=>ls.set('auto',e.target.checked));
 function shush(){speaking=false;try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
 /* iPhone ilk heceyi yutmasın diye: önce sessiz kısa bir ısınma, araya küçük bir bekleme */
-function speak(t){return new Promise(res=>{if(!SS||!voice){res();return}
+/* iPhone sesli okumaya ancak bir dokunuşun içinde izin verir: her dokunuşta önce boş bir okuma ile kilidi açıyoruz */
+let ttsOk=false,spoke=false;
+function ttsUnlock(){if(!SS||ttsOk)return;try{const z=new SpeechSynthesisUtterance(' ');z.volume=0;z.lang='tr-TR';if(voice)z.voice=voice;SS.speak(z);ttsOk=true}catch(e){}}
+function speak(t){return new Promise(res=>{if(!SS||!voice){res();return}ttsUnlock();spoke=false;
   const mk=(x,vol)=>{const u=new SpeechSynthesisUtterance(x);u.voice=voice;u.lang=voice.lang||'tr-TR';u.rate=.92;u.pitch=1;u.volume=vol;return u};
-  const u=mk(t,1);let ok=false;const fin=()=>{if(!ok){ok=true;speaking=false;$('sayl').textContent='Soruyu dinle';res()}};u.onend=fin;u.onerror=fin;
+  const u=mk(t,1);let ok=false;const fin=()=>{if(!ok){ok=true;speaking=false;$('sayl').textContent='Soruyu dinle';res()}};u.onend=fin;u.onerror=fin;u.onstart=()=>{spoke=true};
   setTimeout(fin,t.length*110+4000);try{if(SS.speaking||SS.pending)SS.cancel()}catch(e){}
   speaking=true;$('sayl').textContent='Durdur';
   setTimeout(()=>{if(ok)return;try{SS.speak(mk(',',0));SS.speak(u)}catch(e){fin()}},300)})}
@@ -1253,7 +1256,7 @@ applyRate();
 document.addEventListener('change',e=>{if(e.target.matches('[data-askq]')){ls.set('askQ',e.target.checked);document.querySelectorAll('[data-askq]').forEach(i=>i.checked=e.target.checked)}});
 document.querySelectorAll('[data-askq]').forEach(i=>i.checked=askQ());
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-function unlock(){au.muted=true;if(!au.src)au.src=SIL;const p=au.play();if(p)p.then(()=>{if(au.src==SIL){au.pause();au.currentTime=0}au.muted=false}).catch(()=>{au.muted=false});else au.muted=false}
+function unlock(){try{ttsUnlock()}catch(e){}au.muted=true;if(!au.src)au.src=SIL;const p=au.play();if(p)p.then(()=>{if(au.src==SIL){au.pause();au.currentTime=0}au.muted=false}).catch(()=>{au.muted=false});else au.muted=false}
 $('say').addEventListener('click',()=>{if(speaking){shush();return}au.pause();speak(cur.t)});
 addEventListener('resize',()=>{if(ed&&ed.buf&&!$('sEdit').hidden)drawWave()});
 
