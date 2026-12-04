@@ -113,16 +113,6 @@ textarea.fld{min-height:110px;resize:vertical}
 .dice{display:inline-block;width:26px;height:26px;border-radius:7px;background:#fff;position:relative;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .dice i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff4f8b}
 </style>
-  <section class="wrap">
-    <div class="rbox">
-      <h2>Rastgele bir hatıra</h2>
-      <p>Kimin sesini dinlemek istersin? Kayıtlar sen durdurana kadar rastgele çalar.</p>
-      <div class="chips" id="rp"></div>
-      <button class="btn pri" id="rgo"><span class="dice"><i style="left:4px;top:4px"></i><i style="left:10px;top:10px"></i><i style="right:4px;bottom:4px"></i></span> Rastgele dinle</button>
-      <label class="askq"><input type="checkbox" data-askq checked> Cevaplardan önce soruyu sesli oku</label>
-      <p class="msg" id="rmsg" style="margin:8px 0 0"></p>
-    </div>
-  </section>
 <style>
 .kbox{background:linear-gradient(135deg,light-dark(#fff1d0,#3b3058),light-dark(#ffe3ee,#43294f));border-radius:26px;padding:18px;margin-bottom:22px}
 .kbox h2{margin:0 0 4px;font-size:24px}.kbox>p{margin:0 0 12px;font-size:14px;color:var(--mut)}
@@ -134,7 +124,7 @@ textarea.fld{min-height:110px;resize:vertical}
 .kvl{display:grid;gap:0;max-height:52vh;overflow:auto}
 </style>
   <section class="wrap hrec" id="hrec">
-    <h2>Kayıtlar</h2>
+    <h2>🎧 Dinle</h2>
     <div class="chips fch"></div>
     <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
     <p class="cnt2"></p>
@@ -221,6 +211,7 @@ textarea.fld{min-height:110px;resize:vertical}
     <div class="wrap tools">
       <div class="two"><button class="btn pri big" id="nxo">🎙 Sıradaki soru</button><button class="btn big" id="rxo">🎲 Rastgele soru</button></div>
       <p class="msg" style="margin:-4px 2px 0">Ya da aşağıdan bir soruya dokun ve cevabını kaydet.</p>
+      <p class="msg pnote" id="pnote" hidden></p>
       <input class="fld" id="q" type="search" placeholder="🔍 Soru ara …">
       <div class="chips" id="st"></div>
       <div class="chips" id="cats"></div>
@@ -237,7 +228,7 @@ textarea.fld{min-height:110px;resize:vertical}
 .lnk{background:none;border:0;color:var(--red);min-height:44px;font-size:14px}
 </style>
   <div id="vr" hidden style="padding-top:18px">
-    <section class="wrap"><button class="btn" id="prgo" style="width:100%;min-height:48px;margin-bottom:14px">🎲 Rastgele dinle</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
+    <section class="wrap"><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
     <section class="wrap hrec" id="prec">
     
     <div class="chips fch"></div>
@@ -305,7 +296,7 @@ textarea.fld{min-height:110px;resize:vertical}
     <p class="lead" id="vC"></p>
     <p class="vwarn">Şifreni sakın unutma! Kasadaki kayıtlar şifreli saklanır.</p>
   </div></header>
-  <div class="wrap" style="padding-top:16px"><button class="btn" id="vrnd" style="width:100%;min-height:48px;margin-bottom:12px">🎲 Rastgele dinle</button><div class="chips" id="vpp"></div></div>
+  <div class="wrap" style="padding-top:16px"><div class="chips" id="vpp"></div></div>
   <section class="wrap hrec" id="vrec" style="padding-top:12px">
     <div class="chips fch"></div>
     <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
@@ -542,13 +533,19 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .rhrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.rhrow h3{margin:0!important}
 .spd{min-height:36px;font-size:13px;padding:4px 12px;border-radius:12px}
 .lpc .spd2{width:auto;min-width:50px;font-size:13px;padding:0 6px}
+.pnote{margin:4px 2px 0!important;padding:8px 12px;border-radius:12px;background:light-dark(#fff3c4,#3b3560);color:var(--ink)!important;font-weight:700}
+.lrow{margin-top:4px}.lrow .lall{margin-top:0;font-size:16px;min-height:56px}
 .askq{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut);margin:8px 2px 12px;cursor:pointer}.askq input{width:22px;height:22px;accent-color:var(--plum);flex:none}
 .cch{margin-top:8px}.cch:empty{display:none}.pch{margin:0 0 8px}
 .ri .t span.own{font-weight:800;font-size:13.5px;filter:saturate(1.3) brightness(1.15)}
 .rng2 input[type=date]{width:100%;min-width:0;display:block;-webkit-appearance:none;appearance:none;font-size:15px;padding:8px 10px;min-height:44px}
 .rng2 label{min-width:0}
 .pc b{font-size:19px!important}
-.pc .av{position:relative;overflow:visible}.pc .av{overflow:visible!important}.med{position:absolute;right:-10px;bottom:-8px;z-index:2;font-style:normal;font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.pc .av{position:relative;overflow:visible}.pc .av{overflow:visible!important}
+.pst{flex:none;display:flex;gap:8px}.sv{display:grid;justify-items:center;min-width:66px;padding:6px 8px;border-radius:14px;background:light-dark(#f6f1ff,#1d2245)}
+.sv b{font:800 19px/1.1 Nunito,system-ui,sans-serif!important;color:var(--ink);white-space:nowrap}.sv small{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.pc .bar{margin-top:8px}
+@media(max-width:360px){.sv{min-width:56px;padding:5px 6px}.sv b{font-size:16px!important}}.med{position:absolute;right:-10px;bottom:-8px;z-index:2;font-style:normal;font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .pc.m0{box-shadow:0 0 0 3px #f5c518,0 4px 0 var(--line)}.pc.m1{box-shadow:0 0 0 3px #c0c7d2,0 4px 0 var(--line)}.pc.m2{box-shadow:0 0 0 3px #cd7f32,0 4px 0 var(--line)}.pc .av{width:52px;height:52px;font-size:22px}.pc{padding:10px 12px;min-height:0}
 #addp{justify-self:start;min-height:40px;font-size:14.5px;padding:6px 18px;border-radius:14px}
 .kbox{padding:12px 14px!important;border-radius:20px!important}.kbox h2{font-size:18px!important}.kbox>p{font-size:12.5px!important;margin-bottom:8px!important}
@@ -649,13 +646,24 @@ const GEN=[
 ["Değerler ve Dünya",["Senin için en önemli değerler neler?","İyi bir insan nasıl olur?","İnanç hayatında nasıl bir yer tutuyor?","Hangi konuda fikrin ailenden farklı?","Haksızlığa uğradığında ne yaparsın?","Dünyada seni en çok ne üzüyor?","Dünyada seni en çok ne umutlandırıyor?","Sana yol gösteren bir söz ya da atasözü var mı?","Doğa ve hayvanlar senin için ne ifade ediyor?","Sence mutluluğun sırrı ne?","Kime hayranlık duyuyorsun, neden?","Nasıl biri olarak hatırlanmak istersin?"]],
 ["Mesajlar",["Gelecekteki haline bir mesaj bırakır mısın?","Annene ne söylemek istersin?","Babana ne söylemek istersin?","Kardeşlerine ne söylemek istersin?","En yakın arkadaşına ne söylemek istersin?","Bir gün çocukların olursa onlara ne söylemek istersin?","Dedene, ninene ne söylemek istersin?","Teşekkür etmek istediğin biri var mı?","Özür dilemek istediğin biri var mı?","Seni sevenlere ne söylemek istersin?","Senin yaşındaki gençlere ne tavsiye edersin?","Şimdi son bir şey söyleyebilsen, ne olurdu?"]]
 ];
-const GROUPS={cocuk:{l:'Çocuk (4–12 yaş)',s:'Çocuk',C:KID,px:'k'},genc:{l:'Genç (13–25 yaş)',s:'Genç',C:GEN,px:'g'},buyuk:{l:'Yetişkin ve büyükler (26+ yaş)',s:'Yetişkin',C:BIG,px:''}};
+const GROUPS={cocuk:{l:'Çocuk (4–12 yaş)',s:'Çocuk',C:KID,px:'k'},genc:{l:'Genç (13–25 yaş)',s:'Genç',C:GEN,px:'g'},yetiskin:{l:'Yetişkin (26–59 yaş)',s:'Yetişkin',C:BIG,px:''},buyuk:{l:'Büyükler (60+ yaş)',s:'Büyük',C:BIG,px:''}};
 for(const g of Object.values(GROUPS)){g.base=[];g.C.forEach(([cat,l],ci)=>l.forEach(t=>g.base.push({id:g.px+(g.base.length+1),cat,ci,t})))}
 /* Kimlikler sabit kalsın diye sıralama sonradan: mesajlar kategorisi hep en sonda */
-{const g=GROUPS.buyuk,L='Sevdiklerine Mesajlar';g.C=[...g.C.filter(c=>c[0]!=L),...g.C.filter(c=>c[0]==L)];const ix=new Map(g.C.map((c,i)=>[c[0],i]));g.base.forEach(q=>q.ci=ix.get(q.cat));g.base.sort((a,b)=>a.ci-b.ci||(+a.id)-(+b.id))}
+/* Yetişkin ve Büyükler aynı soru kimliklerini kullanır (grup değişince kayıtlar kaybolmaz); sadece konu seçimi ve sırası farklı */
+function arrange(g,first,skip){const L='Sevdiklerine Mesajlar',names=g.C.map(c=>c[0]).filter(n=>!skip.includes(n));
+  const order=[...first.filter(n=>names.includes(n)),...names.filter(n=>!first.includes(n)&&n!=L),L];
+  g.C=order.map(n=>g.C.find(c=>c[0]==n));const ix=new Map(order.map((n,i)=>[n,i]));
+  g.base=g.base.filter(q=>ix.has(q.cat));g.base.forEach(q=>q.ci=ix.get(q.cat));g.base.sort((a,b)=>a.ci-b.ci||(+a.id)-(+b.id))}
+arrange(GROUPS.yetiskin,[],['Torunlar']);
+arrange(GROUPS.buyuk,['Çocukluk','Anne, Baba ve Aile','Eski Zamanlar','Göç ve Gurbet','Torunlar','Memleket ve Yolculuklar'],[]);
 const G=p=>GROUPS[(p&&p.grp)||'buyuk'];
 const CC=['#ff6b9d','#ff8c42','#f5b800','#5cc46b','#28b8bd','#4d9fff','#9b6bff','#ff5d5d','#2fbf71','#e05dce','#ff9f1c','#3bb4ff','#c77dff','#40c057','#ff6f91'],cc=i=>i==99?'#8a8fa8':CC[i%CC.length];
-const PC=['#ff6b9d','#4d9fff','#ff8c42','#5cc46b','#9b6bff','#28b8bd','#f5b800','#ff5d5d'],pcol=p=>PC[[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)%PC.length];
+/* Her kişiye kendine ait bir renk: ilk boş renk kişiye kaydedilir */
+const PC=['#ff6b9d','#4d9fff','#ff8c42','#2fbf71','#9b6bff','#14b8c4','#f5b800','#ff5d5d','#e05dce','#3b5bdb','#8bc34a','#b5651d','#00a389','#ff9f1c','#7c4dff','#c2185b','#607d8b','#00b8d9'];
+const pcol=p=>p.col||PC[[...P.values()].sort((a,b)=>a.created-b.created).indexOf(p)%PC.length]||PC[0];
+function freeCol(){const used=new Set([...P.values()].map(p=>p.col).filter(Boolean));return PC.find(c=>!used.has(c))||PC[P.size%PC.length]}
+function assignColors(){const ps=[...P.values()].sort((a,b)=>a.created-b.created);const used=new Set();
+  for(const p of ps){if(p.col&&!used.has(p.col)){used.add(p.col);continue}const c=PC.find(c=>!used.has(c))||PC[used.size%PC.length];used.add(c);p.col=c;ref('persons/'+p.id+'/col').set(c).catch(()=>{})}}
 const grpOpts=Object.entries(GROUPS).map(([k,g])=>`<option value="${k}">${g.l}</option>`).join('');
 const OWN='Kendi sorularım';
 
@@ -680,7 +688,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="3.6 · 04.12.2026";
+const SURUM="4.1 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -709,7 +717,7 @@ async function getAudio(rid){const c=await cget(rid);if(c)return c;
 async function dropAudio(rid){await ref('audio/'+rid).remove();await cdel(rid)}
 
 function refresh(){
-  if(synced<2)return;$('boot').hidden=true;vaultSweep();
+  if(synced<2)return;$('boot').hidden=true;vaultSweep();personSweep();
   if(!$('home').hidden)renderHome();
   else if(!$('vaultv').hidden){if(!V.has(kvId)){home();return}vRender()}
   else{if(pid&&!P.has(pid)){if($('sh').classList.contains('on'))closeQ();home();return}
@@ -717,7 +725,7 @@ function refresh(){
   if($('sh').classList.contains('on')&&!$('sNone').hidden&&au.paused&&!speaking&&!$('dW').classList.contains('on')&&cur)loadRecs().then(()=>state('sNone'))}
 function startSync(){stopSync();synced=0;$('boot').hidden=false;
   const on=(p,f)=>{const r=ref(p);r.on('value',f,denied);subs.push(r)};
-  on('persons',s=>{P.clear();const v=s.val()||{};for(const id in v)P.set(id,{extra:[],hid:[],...v[id],id});if(synced<2)synced++;refresh()});
+  on('persons',s=>{P.clear();const v=s.val()||{};for(const id in v)P.set(id,{extra:[],hid:[],...v[id],id});assignColors();if(synced<2)synced++;refresh()});
   on('recs',s=>{A.clear();M.clear();R.clear();const v=s.val()||{};
     for(const p in v)for(const q in v[p])for(const r in v[p][q]){const k=p+':'+q+':'+r,m=v[p][q][r];A.add(k);R.set(k,m);M.set(k,{date:m.date||'',created:m.created||0,lock:!!m.lock,vault:m.vault||''})}
     reidx();if(synced<2)synced++;refresh()});
@@ -755,7 +763,7 @@ function renderHome(){
   const ps=[...P.values()].sort((a,b)=>(D.get(b.id)||0)-(D.get(a.id)||0)||a.created-b.created);
   const MED=['🥇','🥈','🥉'];
   $('ppl').innerHTML=(ps.length?ps.map((p,i)=>{const n=done(p.id),t=qs(p).length,d=D.get(p.id)||0,md=d>0&&i<3?MED[i]:'';
-    return `<button class="pc${md?' m'+i:''}" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}${md?`<i class="med">${md}</i>`:''}</span><span style="flex:1"><b>${esc(full(p))}</b><span>%${pct(n,t)} · 🎙 ${durTxt(d)}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
+    return `<button class="pc${md?' m'+i:''}" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}${md?`<i class="med">${md}</i>`:''}</span><span style="flex:1;min-width:0"><b>${esc(full(p))}</b><span class="bar"><i style="width:${t?Math.max(n?2:0,n/t*100):0}%"></i></span></span><span class="pst"><span class="sv"><b>%${pct(n,t)}</b><small>cevaplandı</small></span><span class="sv"><b>${durTxt(d)}</b><small>🎙 kayıt</small></span></span></button>`}).join('')
     :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
     +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
   hrender();
@@ -786,7 +794,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
     st.items=it;
-    q('.rl').innerHTML=it.length?`<button class="btn pri lall" data-all>▶ Hepsini sırayla dinle</button><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
+    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   if(people)q('.pch').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const k=b.dataset.pp;if(!k)st.ps.clear();else st.ps.has(k)?st.ps.delete(k):st.ps.add(k);render()});
   q('.cch:not(.pch)').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
@@ -794,6 +802,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
   q('.r1').addEventListener('change',render);q('.r2').addEventListener('change',render);
   q('.rl').addEventListener('click',e=>{
     if(e.target.closest('[data-all]')){lunlock();playList(st.items.slice(0,150),0,true);return}
+    if(e.target.closest('[data-shuf]')){const it=st.items.filter(x=>!x.lock||admPriv||(x.vault&&VP.has(x.vault)));if(it.length)shuffle(it);return}
     const row=e.target.closest('.ri');if(!row)return;
     if(e.target.closest('[data-play]')){const x=st.items.find(x=>x.k==row.dataset.k);if(PL&&PL.items.length==1&&PL.items[0].k==row.dataset.k){plStop();return}lunlock();playList([x],0,false);return}
     if(e.target.closest('[data-open]')){plStop();unlock();go(row.dataset.p);openQ(row.dataset.q,row.dataset.k,auto)}});
@@ -832,29 +841,23 @@ $('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();re
 $('lpNext').addEventListener('click',()=>{if(!PL)return;try{shush()}catch(e){}lau.pause();PL.done=false;plDone()});
 $('lpX').addEventListener('click',plStop);
 const RL={h:recList($('hrec'),x=>!x.vault,true,'hafta',false,true),p:recList($('prec'),x=>!x.vault&&x.p==pid,false,'tumu'),v:recList($('vrec'),x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)),true,'tumu',true)};
-function hrender(){RL.h.render();rpRender();kRender();admRender()}
+function hrender(){RL.h.render();kRender();admRender()}
 
 /* Rastgele dinle */
 let rsel=new Set(),rpool=null;
-function rpRender(){const ps=[...P.values()].sort((a,b)=>a.created-b.created);for(const k of [...rsel])if(!P.has(k))rsel.delete(k);
-  $('rp').innerHTML=`<button class="chip" data-r="" aria-pressed="${!rsel.size}">Herkes</button>`+ps.map(p=>`<button class="chip" data-r="${esc(p.id)}" aria-pressed="${rsel.has(p.id)}" style="--c:${pcol(p)}">${esc(full(p))}</button>`).join('')}
-$('rp').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;if(!k)rsel.clear();else rsel.has(k)?rsel.delete(k):rsel.add(k);rpRender()});
 function playRandom(pool,msgEl){const it=allRecs().filter(x=>!x.lock&&pool(x.p));
   if(!it.length){msgEl.textContent='Seçilen kişilerde henüz dinlenebilir kayıt yok.';return}
   msgEl.textContent='';unlock();let x=it[Math.floor(Math.random()*it.length)];
   if(it.length>1&&cur&&$('sh').classList.contains('on')){let g=0;while(x.q==cur.id&&x.p==pid&&g++<20)x=it[Math.floor(Math.random()*it.length)]}
   rpool={pool,msgEl};go(x.p);openQ(x.q,x.k,true)}
-$('rgo').addEventListener('click',()=>{const s=new Set(rsel),it=allRecs().filter(x=>!x.lock&&(!s.size||s.has(x.p)));$('rmsg').textContent=it.length?'':'Seçilen kişilerde henüz dinlenebilir kayıt yok.';if(it.length)shuffle(it)});
-$('prgo').addEventListener('click',()=>{const it=allRecs().filter(x=>!x.lock&&x.p==pid);$('prmsg').textContent=it.length?'':'Bu kişinin henüz kaydı yok.';if(it.length)shuffle(it)});
-$('vrnd').addEventListener('click',()=>{const it=allRecs().filter(x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)));if(it.length)shuffle(it)});
-$('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p);if(e.target.id=='addp'){$('fP').reset();$('nG').value='buyuk';$('dP').classList.add('on');$('nN').focus()}});
-$('fP').addEventListener('submit',async e=>{e.preventDefault();const p={id:'p'+Date.now(),name:$('nN').value.trim(),sur:$('nS').value.trim(),grp:$('nG').value,created:Date.now(),extra:[],hid:[]};await saveP(p);$('dP').classList.remove('on');home()});
+$('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p);if(e.target.id=='addp'){$('fP').reset();$('nG').value='yetiskin';$('dP').classList.add('on');$('nN').focus()}});
+$('fP').addEventListener('submit',async e=>{e.preventDefault();const p={id:'p'+Date.now(),name:$('nN').value.trim(),sur:$('nS').value.trim(),grp:$('nG').value,created:Date.now(),extra:[],hid:[],col:freeCol()};await saveP(p);$('dP').classList.remove('on');home()});
 $('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
 
 /* ---- Kişi sayfası ---- */
 function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:keep||([...AQ].some(k=>k.startsWith(id+':'))?3:1));window.scrollTo(0,0)}
-function head(){const p=per();$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
+function head(){const p=per();{const has=[...A].some(k=>k.startsWith(p.id+':')),left=Math.max(1,Math.ceil((Math.max(p.last||0,p.created||Date.now())+PERSON_DAYS*864e5-Date.now())/864e5));$('pnote').hidden=has;if(!has)$('pnote').textContent=`Bu kişinin henüz kaydı yok. ${left} gün içinde kayıt yapılmazsa kişi kendiliğinden silinir.`}$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
   const n=done(pid),t=qs().length;$('cnt').textContent='%'+pct(n,t);$('tot').textContent='tamam';
   $('arc').setAttribute('stroke-dasharray',(t?n/t*106.8:0).toFixed(1)+' 107')}
 let ptab=1;function tab(n){ptab=n;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2);$('t3').setAttribute('aria-selected',n==3);$('vq').hidden=n!=1;$('vp').hidden=n!=2;$('vr').hidden=n!=3;head();n==1?list():n==2?prof():RL.p.render()}
@@ -992,7 +995,7 @@ async function openWith(r,dk){r.dk=new Uint8Array(dk);const d=await crypto.subtl
 async function persist(r,audio){
   const m={date:r.date||'',created:r.created||Date.now(),type:r.type||'audio/mp4',s:r.s||0};if(r.e)m.e=r.e;if(r.dur)m.dur=r.dur;
   if(r.lock){if(r.v==3)Object.assign(m,{lock:1,v:3,vault:r.vault,iv:b64(r.iv),wv:b64(r.wv),wa:b64(r.wa)});else Object.assign(m,{lock:1,v:2,iv:b64(r.iv),wp:encW(r.wp),wa:b64(r.wa)})}
-  if(audio){const by=r.lock?r.enc:await r.blob.arrayBuffer();r.size=by.byteLength;await putAudio(ridOf(r.k),by,m.type)}
+  if(audio){const by=r.lock?r.enc:await r.blob.arrayBuffer();r.size=by.byteLength;await putAudio(ridOf(r.k),by,m.type);touchP(r.k.split(':')[0])}
   if(r.size)m.size=r.size;else if(R.get(r.k)&&R.get(r.k).size)m.size=R.get(r.k).size;
   await ref(pathOf(r.k)).set(m);R.set(r.k,m);A.add(r.k);M.set(r.k,{date:m.date,created:m.created,lock:!!m.lock,vault:m.vault||''});reidx()}
 async function admUnlock(pw,code){const w=code?ADM.wr:ADM.wp;const pk=await unwrapB(w,code?normCode(pw):pw);return crypto.subtle.importKey('pkcs8',pk,RSA,true,['decrypt'])}
@@ -1029,6 +1032,10 @@ const ICL='<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2
       ICO='<svg viewBox="0 0 24 24"><path d="M17 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-4V7a3 3 0 0 1 6 0v1h2V7a5 5 0 0 0-5-5z"/></svg>';
 /* Boş kasa 15 gün içinde hiç kayıt almazsa otomatik silinir */
 const VAULT_DAYS=15;
+/* Hiç kaydı olmayan kişi 14 gün sonra otomatik silinir (son kayıt hareketinden itibaren) */
+const PERSON_DAYS=14;
+const touchP=pid=>{const p=P.get(pid);if(p)p.last=Date.now();ref('persons/'+pid+'/last').set(Date.now()).catch(()=>{})};
+function personSweep(){if(synced<2)return;const now=Date.now();P.forEach((p,id)=>{if(![...A].some(k=>k.startsWith(id+':'))&&now-Math.max(p.last||0,p.created||now)>PERSON_DAYS*864e5){ref('persons/'+id).remove().catch(()=>{});P.delete(id)}})}
 function vaultSweep(){if(synced<2)return;const now=Date.now();V.forEach((v,id)=>{if(!vcount(id)&&now-(v.last||v.created||now)>VAULT_DAYS*864e5){ref('vaults/'+id).remove().catch(()=>{});V.delete(id)}})}
 const vcount=id=>{let n=0;R.forEach(m=>{if(m.vault==id)n++});return n};
 const vlist=()=>[...V.values()].sort((a,b)=>(a.created||0)-(b.created||0));
@@ -1061,7 +1068,7 @@ function vRender(){const v=V.get(kvId);if(!v)return;const n=vcount(kvId);
   $('vT').textContent=v.name;$('vC').textContent=n?n+' kayıt':'Bu kasa henüz boş. Bir kaydın altındaki „Kasaya koy“ ile kayıt ekleyebilirsin. 15 gün içinde kayıt konmazsa boş kasa kendiliğinden silinir.';
   const ps=[...new Set(allRecs().filter(x=>x.vault==kvId).map(x=>x.p))].map(id=>P.get(id)).filter(Boolean);
   $('vpp').innerHTML=ps.length>1?`<button class="chip" data-r="" aria-pressed="${!vsel.size}">Herkes</button>`+ps.map(p=>`<button class="chip" data-r="${esc(p.id)}" aria-pressed="${vsel.has(p.id)}" style="--c:${pcol(p)}">${esc(full(p))}</button>`).join(''):'';
-  RL.v.render();$('kvDel').hidden=!!n;$('vrnd').hidden=!n;sure($('kvDel'),0)}
+  RL.v.render();$('kvDel').hidden=!!n;sure($('kvDel'),0)}
 $('vpp').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;if(!k)vsel.clear();else vsel.has(k)?vsel.delete(k):vsel.add(k);vRender()});
 $('vbk').addEventListener('click',home);
 $('klist').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)vaultShow(b.dataset.v)});
@@ -1075,7 +1082,7 @@ async function vaultReset(vid){const v=V.get(vid);const pw=await askPw(`„${v.n
   await ref('vaults/'+vid).update({pub:b64(pub),wp:encW(await wrapB(pk,pw))});VP.delete(vid);$('amsg').textContent=`✓ „${v.name}“ kasasının şifresi değişti`}
 
 /* ---- Çöp kutusu: silinen kayıtlar yönetici kalıcı silene kadar burada durur ---- */
-async function toTrash(k){const m=R.get(k);if(!m)return;const[p,q,r]=k.split(':');const pr=P.get(p)||{};const{id,...po}=pr;
+async function toTrash(k){const m=R.get(k);if(!m)return;const[p,q,r]=k.split(':');touchP(p);const pr=P.get(p)||{};const{id,...po}=pr;
   await ref('trash/'+r).set({key:k,m,pname:full(pr)||'?',q:qtext(pr,q),pobj:JSON.parse(JSON.stringify(po)),at:Date.now()});
   await ref(pathOf(k)).remove();A.delete(k);M.delete(k);R.delete(k);reidx()}
 const tNew=()=>{const s=ls.get('trashSeen',0);let n=0;T.forEach(t=>{if(t.at>s)n++});return n};
