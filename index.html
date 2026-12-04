@@ -379,6 +379,7 @@ textarea.fld{min-height:110px;resize:vertical}
       <h3 id="eh">Kayıt hazır</h3>
       <p class="msg" id="eHint" style="margin:0 0 10px">Önce dinle. Beğendiysen „Kaydet“e bas.</p>
       <div class="acts2"><button class="btn big2" id="ePlay">▶ Dinle</button><button class="btn pri big2" id="eSave">✓ Kaydet</button></div>
+      <button class="btn ghost" id="eVault">🔒 Kaydet ve kasaya koy</button>
       <button class="btn ghost" id="eTrimT">✂ Başını veya sonunu kesmek istiyorum</button>
       <div id="trim" hidden>
       <div class="wv" id="wv"><canvas id="cv"></canvas><div class="hdl" id="h1"></div><div class="hdl" id="h2"></div><div class="ph2" id="phd" hidden></div></div>
@@ -674,7 +675,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="3.3 · 04.12.2026";
+const SURUM="3.4 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -1159,7 +1160,7 @@ $('fi').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='
 /* Kesme editörü */
 let ed=null,src=null,raf=0;
 async function edit(blob,s0,e0){
-  state('sEdit');const old=!!editKey;$('trim').hidden=!old;$('eTrimT').hidden=old;$('eh').textContent=old?'Kaydın başını ve sonunu kes':'Kayıt hazır';$('eHint').textContent=old?'Kesip dinle, sonra „Kaydet“e bas.':'Önce dinle. Beğendiysen „Kaydet“e bas.';$('m3').textContent='Ses hazırlanıyor …';
+  state('sEdit');const old=!!editKey;$('trim').hidden=!old;$('eTrimT').hidden=old;$('eVault').hidden=old;$('eh').textContent=old?'Kaydın başını ve sonunu kes':'Kayıt hazır';$('eHint').textContent=old?'Kesip dinle, sonra „Kaydet“e bas.':'Önce dinle. Beğendiysen „Kaydet“e bas.';$('m3').textContent='Ses hazırlanıyor …';
   try{const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));
     ed={buf,s:Math.min(s0||0,buf.duration),e:Math.min(e0||buf.duration,buf.duration),blob};drawWave();place();$('m3').textContent='Pembe kolları parmağınla sürükle: soldaki kaydın başlangıcı, sağdaki bitişi.'}
   catch(err){$('m3').textContent='Bu ses dosyası düzenlenemedi. Yine de kaydetmek için „Kaydet“e dokun.';ed={buf:null,blob}}
@@ -1188,16 +1189,18 @@ $('ePlay').addEventListener('click',()=>{if(!ed||!ed.buf)return;if(src){stopEd()
   const f=()=>{const p=ed.s+(c.currentTime-t0);$('phd').style.left=Math.min(p,ed.e)/D*100+'%';raf=requestAnimationFrame(f)};f()});
 $('eTrimT').addEventListener('click',()=>{$('trim').hidden=false;$('eTrimT').hidden=true;if(ed&&ed.buf){drawWave();place()}});
 $('eCancel').addEventListener('click',()=>{stopEd();editKey=null;openQ(cur.id)});
-$('eSave').addEventListener('click',async()=>{stopEd();$('eSave').disabled=true;$('m3').textContent='Kaydediliyor …';
+$('eSave').addEventListener('click',()=>saveEdit(false));$('eVault').addEventListener('click',()=>saveEdit(true));
+async function saveEdit(toVault){stopEd();$('eSave').disabled=$('eVault').disabled=true;$('m3').textContent='Kaydediliyor …';let nk=null;
   try{const old=editKey&&recs.find(r=>r.k==editKey);
     const S=ed.buf&&ed.s>0.05?ed.s:0,E=ed.buf&&ed.e<ed.buf.duration-0.05?ed.e:null,D=ed.buf?(E||ed.buf.duration)-S:null;
     if(old){old.s=S;old.e=E;old.dur=D;await persist(old)}
     else{let out=ed.blob;if(ed.buf&&!/wav|mp4|m4a|mpeg|mp3|aac|webm|ogg|x-caf/.test(out.type||''))out=await trim(ed.buf,0,ed.buf.duration);
       $('m3').textContent='Buluta yükleniyor …';
-      await persist({k:ak(pid,cur.id)+':r'+Date.now(),blob:out,type:out.type||'audio/mp4',s:S,e:E,dur:D,date:today(),created:Date.now()},true)}
-    editKey=null;head();await openQ(cur.id);$('m4').textContent=old?'✓ Kayıt güncellendi':'✓ Kayıt eklendi – tarihini aşağıdan değiştirebilirsin'}
+      nk=ak(pid,cur.id)+':r'+Date.now();await persist({k:nk,blob:out,type:out.type||'audio/mp4',s:S,e:E,dur:D,date:today(),created:Date.now()},true)}
+    editKey=null;head();await openQ(cur.id);$('m4').textContent=old?'✓ Kayıt güncellendi':'✓ Kayıt eklendi – tarihini aşağıdan değiştirebilirsin';
+    if(toVault&&nk){const i=recs.findIndex(r=>r.k==nk);if(i>=0)await lockAction(i)}}
   catch(err){$('m3').textContent='Kaydedilemedi: '+(err.message||err)+' – internet bağlantını kontrol edip tekrar dene.'}
-  $('eSave').disabled=false});
+  $('eSave').disabled=$('eVault').disabled=false}
 async function trim(buf,s,e){const sr=24000,len=Math.ceil((e-s)*sr);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const oc=new O(1,len,sr),b=oc.createBufferSource();b.buffer=buf;b.connect(oc.destination);b.start(0,s,e-s);
   const r=await new Promise(res=>{oc.oncomplete=ev=>res(ev.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res)});
