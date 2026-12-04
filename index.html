@@ -465,7 +465,8 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .prow .av{border:4px solid #fff;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 .prow p{opacity:1;font-weight:700;color:light-dark(#2f4a6b,#d9d4ff)}
 .prow{padding-bottom:40px}
-.ring b{color:var(--ink)}.ring svg circle:first-child{stroke:rgba(255,255,255,.7)}#arc{stroke:var(--plum)}
+.ring b{color:var(--ink)}
+.ring b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 15px/1 Nunito,system-ui,sans-serif;white-space:nowrap}.ring b small{font:700 10px/1 Nunito,system-ui,sans-serif;opacity:.8}.ring svg circle:first-child{stroke:rgba(255,255,255,.7)}#arc{stroke:var(--plum)}
 .tabs{position:relative;z-index:2;background:var(--g2);box-shadow:0 0 0 100vmax var(--g2);clip-path:inset(0 -100vmax)}
 .tab{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);font:800 17px 'Baloo 2',sans-serif;border-bottom-width:4px}
 .tab[aria-selected=true]{color:#fff;border-color:#ffd23f}
@@ -606,7 +607,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="1.9 · 04.12.2026";
+const SURUM="2.0 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -677,7 +678,7 @@ function home(){
 function renderHome(){
   const ps=[...P.values()].sort((a,b)=>a.created-b.created);
   $('ppl').innerHTML=(ps.length?ps.map(p=>{const n=done(p.id),t=qs(p).length;
-    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · ${t} soru · %${pct(n,t)}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
+    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · %${pct(n,t)}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
     :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
     +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
   hrender();
@@ -967,12 +968,13 @@ async function admNewCode(){const code=newCode();ADM.wr=await wrapB(await crypto
 function admRender(){const B=(id,t,c)=>`<button class="btn ${c||''}" data-ad="${id}">${t}</button>`;
   if(!ADM){$('ast').textContent='Kasaların çalışması için önce bir yönetici şifresi belirle. Bu şifre bütün kasaları açar.';$('abtn').innerHTML=B('setup','Yönetici şifresi belirle','pri')}
   else if(!admPriv){$('ast').textContent='Yönetici şifresi belirlendi. Giriş yapınca bütün kasalar senin için açılır.';$('abtn').innerHTML=B('login','Yönetici girişi','pri')+B('forgot','Şifremi unuttum')}
-  else{$('ast').textContent='Yönetici modu açık – bütün kasalar açık. Unutulan kasa şifresini aşağıdan yenileyebilirsin.';$('abtn').innerHTML=B('logout','Yönetici modundan çık','pri')+B('change','Şifreyi değiştir')+B('code','Yeni kurtarma kodu')+vlist().map(v=>B('vr:'+esc(v.id),'„'+esc(v.name)+'“ şifresini yenile')).join('')}
+  else{$('ast').textContent='Yönetici modu açık – bütün kasalar açık. Unutulan kasa şifresini aşağıdan yenileyebilirsin.';$('abtn').innerHTML=B('logout','Yönetici modundan çık','pri')+B('change','Şifreyi değiştir')+B('code','Yeni kurtarma kodu')+(V.size?'<p class="msg" style="flex-basis:100%;margin:6px 0 0">Kasalar:</p>':'')+vlist().map(v=>B('vo:'+esc(v.id),'🔓 „'+esc(v.name)+'“ aç ve dinle','pri')+B('vr:'+esc(v.id),'„'+esc(v.name)+'“ şifresini yenile')).join('')}
   const u=fauth&&fauth.currentUser;let used=0;R.forEach(m=>used+=(m.size||0)*1.34);
   $('acct').textContent=u?`Kullanılan alan: ${(used/1048576).toFixed(used>1048576*10?0:1)} MB / 1024 MB`:''}
 $('acct').addEventListener('click',e=>{if(e.target.closest('[data-ad=signout]')){admPriv=null;fauth.signOut()}});
 $('abtn').addEventListener('click',async e=>{const b=e.target.closest('[data-ad]');if(!b)return;$('amsg').textContent='';const a=b.dataset.ad;
   if(a=='signout'){admPriv=null;fauth.signOut();return}
+  if(a.startsWith('vo:')){vaultShow(a.slice(3));return}
   if(a.startsWith('vr:')){try{await vaultReset(a.slice(3))}catch(err){$('amsg').textContent='Hata: '+(err.message||err)}return}
   const F={setup:admSetup,login:admLogin,forgot:admForgot,change:admChange,code:admNewCode}[a];
   if(a=='logout'){admPriv=null;admRender();return}
