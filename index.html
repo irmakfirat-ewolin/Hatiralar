@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hatıralar">
+<meta name="theme-color" content="#8fd3ff">
+<title>Hatıralar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, sakin, bol nefes
+   IDEA: bir hatıra defteri – her kişi bir defter, her soru bir sayfa, cevap o kişinin sesi
+   PICTURE: kişi kartları fotoğrafla; soru sayfasında büyük soru + ses dalgası
+   COLOUR+TYPE: akşam eriği + gül kurusu, Newsreader + Inter
+   LAYOUT: tek sütun, alttan açılan sayfa (sheet) */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3f6,#1a1219);--card:light-dark(#fff,#251a24);--ink:light-dark(#2a1f2b,#f1e7ef);
+--mut:light-dark(#7a6a77,#b8a6b4);--line:light-dark(#e8dde5,#3a2b38);
+--plum:light-dark(#5e2a58,#d99ccf);--rose:light-dark(#f0dbe9,#3b2340);--hd:#3b2340;--ok:light-dark(#2f7a5a,#7fd1a8);--red:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.q{font-family:Newsreader,Georgia,serif;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.pri{background:var(--plum);border-color:var(--plum);color:var(--bg)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+textarea.fld{min-height:110px;resize:vertical}
+.wrap{max-width:760px;margin:auto;padding-inline:max(5vw,18px)}
+.av{flex:none;border-radius:50%;background:var(--rose);color:var(--plum);display:grid;place-items:center;font:600 22px Newsreader,serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--g1) 55.2%,var(--g2));display:grid;place-items:center;padding:24px}
+.gate .card{background:var(--card);border-radius:28px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.gate h1{margin:0;font-size:36px;line-height:1.05}.gate p{margin:0;color:var(--mut);font-size:15px}
+.gate .err{color:var(--red);font-weight:700;min-height:20px}
+.pin{text-align:center;font:800 30px/1 Nunito,system-ui,sans-serif;letter-spacing:.4em;min-height:64px}
+.ver{text-align:center;font-size:12px;color:var(--mut);margin:0 0 calc(env(safe-area-inset-bottom) + 24px);font-weight:700}
+#ver2{margin:0}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.6);border-top-color:#ff6b9d;animation:sp 1s linear infinite;margin:auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div class="gate" id="boot"><div style="text-align:center"><div class="spin"></div><p style="margin-top:14px;font-weight:800;color:#1f3a5c">Hatıralar yükleniyor …</p></div></div>
+<div class="gate" id="login" hidden><form class="card" id="lform">
+  <h1>Hatıralar</h1>
+  <p>Uygulamayı açmak için kodu gir.</p>
+  <input class="fld pin" id="lpw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="• • • •" autocomplete="off" required>
+  <button class="btn pri" id="lgo">Aç</button>
+  <p class="err" id="lerr"></p>
+  <p class="ver" id="ver2"></p>
+</form></div>
+
+<style>
+.hd{background:var(--hd);color:#f6e9f2;padding:calc(env(safe-area-inset-top) + 22px) 0 26px}
+.hd h1{margin:0;font-size:clamp(32px,8vw,46px);line-height:1.05}
+.hd p{margin:6px 0 0;opacity:.82;font-size:15px;max-width:40ch}
+.ppl{display:grid;gap:12px;padding-block:20px calc(env(safe-area-inset-bottom) + 40px)}
+.pc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.pc .av{width:64px;height:64px}
+.pc b{display:block;font:600 21px/1.2 Newsreader,serif}
+.pc span{font-size:14px;color:var(--mut)}
+.bar{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--plum);border-radius:9px}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:18px}
+</style>
+<section id="home">
+  <header class="hd"><div class="sun"></div><svg class="land" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><symbol id="fl" viewBox="-12 -12 24 40" overflow="visible"><path d="M0 2 Q2 14 0 26" stroke="#3a9a48" stroke-width="2.4" fill="none"/><path d="M0 16 q7-6 10-2 q-5 5-10 2z" fill="#4cb85a"/><g fill="currentColor"><circle cx="0" cy="-6" r="5"/><circle cx="5.7" cy="-1.9" r="5"/><circle cx="3.5" cy="4.9" r="5"/><circle cx="-3.5" cy="4.9" r="5"/><circle cx="-5.7" cy="-1.9" r="5"/></g><circle r="3.6" fill="#ffd23f"/><circle r="3.6" fill="none" stroke="#f0a500" stroke-width=".8"/></symbol></defs>
+<path d="M0 52 Q70 18 150 44 T300 36 T400 40 V90 H0z" fill="var(--g1)"/>
+<path d="M0 70 Q90 46 190 64 T400 58 V90 H0z" fill="var(--g2)"/>
+<use href="#fl" x="18" y="44" width="16" height="28" style="color:#ff6b9d"/><use href="#fl" x="52" y="52" width="13" height="22" style="color:#fff"/><use href="#fl" x="96" y="46" width="15" height="26" style="color:#9b6bff"/>
+<use href="#fl" x="140" y="56" width="12" height="20" style="color:#ff8c42"/><use href="#fl" x="232" y="50" width="16" height="28" style="color:#ff5d5d"/><use href="#fl" x="270" y="58" width="12" height="20" style="color:#fff"/>
+<use href="#fl" x="312" y="46" width="15" height="26" style="color:#ffc233"/><use href="#fl" x="352" y="54" width="14" height="24" style="color:#ff6b9d"/><use href="#fl" x="380" y="50" width="12" height="20" style="color:#9b6bff"/>
+</svg>
+<div class="cld c1"></div><div class="cld c2"></div><div class="wrap">
+    <h1>Hatıralar</h1>
+    <p>Sevdiklerinin sesi, kendi cevaplarıyla.</p>
+  </div></header>
+  <div class="wrap ppl" id="ppl"></div>
+<style>
+.hrec{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.hrec h2{margin:4px 0 10px;font-size:26px}
+.rng2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rng2 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.ri{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:20px;box-shadow:0 3px 0 var(--line);padding:12px 14px;margin-top:10px;min-height:64px}
+.ri .av{width:42px;height:42px;font-size:16px}
+.ri .t{flex:1;display:grid;gap:2px}.ri .t b{font-weight:700;font-size:15px;line-height:1.3}.ri .t span{font-size:13px;color:var(--mut)}
+.ri .d{flex:none;font:800 13px Nunito,system-ui,sans-serif;color:var(--plum);white-space:nowrap}
+.cnt2{font-size:14px;color:var(--mut);margin:12px 2px 0}
+</style>
+<style>
+.rbox{background:linear-gradient(135deg,light-dark(#efe6ff,#2f2a5c),light-dark(#e2f6ff,#243f63));border-radius:26px;padding:18px;margin-bottom:22px}
+.rbox h2{margin:0 0 4px;font-size:24px}.rbox p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.rbox .btn{width:100%;margin-top:12px;min-height:56px;font-size:18px}
+.dice{display:inline-block;width:26px;height:26px;border-radius:7px;background:#fff;position:relative;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.dice i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff4f8b}
+</style>
+  <section class="wrap">
+    <div class="rbox">
+      <h2>Rastgele bir hatıra</h2>
+      <p>Kimin sesini dinlemek istersin? Sadece cevabı olan sorular çıkar.</p>
+      <div class="chips" id="rp"></div>
+      <button class="btn pri" id="rgo"><span class="dice"><i style="left:4px;top:4px"></i><i style="left:10px;top:10px"></i><i style="right:4px;bottom:4px"></i></span> Rastgele dinle</button>
+      <p class="msg" id="rmsg" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+  <section class="wrap hrec" id="hrec">
+    <h2>Kayıtlar</h2>
+    <div class="chips fch"></div>
+    <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
+    <p class="cnt2"></p>
+    <div class="rl"></div>
+  </section>
+<style>
+.abox{background:light-dark(#eef1f6,#232848);border-radius:18px;padding:12px 14px;margin:6px 0 12px}
+.abox h2{margin:0 0 2px;font-size:16px}.abox p{margin:0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+#abtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#abtn .btn{min-height:40px;font-size:13.5px;padding:6px 12px;border-radius:12px;flex:1 1 auto}
+#amsg{font-size:12.5px;min-height:0;margin-top:6px}
+.acct{margin-top:10px!important;padding-top:8px;border-top:1px solid var(--line);font-size:12px!important}
+.lnk2{background:none;border:0;color:var(--plum);font:inherit;font-weight:800;text-decoration:underline;padding:4px 2px;min-height:32px}
+.code{font:800 clamp(22px,7vw,30px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;background:light-dark(#fff3c4,#3b3560);border-radius:16px;padding:16px 8px;user-select:all;-webkit-user-select:all;word-break:break-all}
+.ck{display:flex;gap:10px;align-items:center;font-weight:700}.ck input{width:22px;height:22px;accent-color:var(--plum)}
+</style>
+  <section class="wrap"><div class="abox">
+    <h2>Yönetici</h2>
+    <p id="ast"></p>
+    <div id="abtn"></div>
+    <p class="msg" id="amsg"></p>
+    <p class="acct" id="acct"></p>
+  </div><p class="ver" id="ver"></p></section>
+</section>
+
+<style>
+.ph{background:var(--hd);color:#f6e9f2;padding:calc(env(safe-area-inset-top) + 12px) 0 0}
+.back{background:none;border:0;color:#f3c9e6;min-height:44px;padding:0;font-weight:500}
+.prow{display:flex;align-items:center;gap:16px;padding:6px 0 16px}
+.prow .av{width:76px;height:76px;border:3px solid rgba(255,255,255,.25);background:#5a3560;color:#f6e9f2}
+.prow h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05}
+.prow p{margin:4px 0 0;opacity:.8;font-size:14px}
+.ring{flex:none;width:72px;height:72px;margin-left:auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 16px/1.1 Inter;text-align:center}
+.ring b small{display:block;font-weight:400;font-size:11px;opacity:.75}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;min-height:46px;border:0;background:none;color:#e9cfe1;border-bottom:3px solid transparent;font-weight:600}
+.tab[aria-selected=true]{color:#fff;border-color:#f3a6d6}
+</style>
+<section id="person" hidden>
+  <header class="ph"><svg class="land" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<!--<symbol id="fl" viewBox="-12 -12 24 40" overflow="visible"><path d="M0 2 Q2 14 0 26" stroke="#3a9a48" stroke-width="2.4" fill="none"/><path d="M0 16 q7-6 10-2 q-5 5-10 2z" fill="#4cb85a"/><g fill="currentColor"><circle cx="0" cy="-6" r="5"/><circle cx="5.7" cy="-1.9" r="5"/><circle cx="3.5" cy="4.9" r="5"/><circle cx="-3.5" cy="4.9" r="5"/><circle cx="-5.7" cy="-1.9" r="5"/></g><circle r="3.6" fill="#ffd23f"/><circle r="3.6" fill="none" stroke="#f0a500" stroke-width=".8"/></symbol>-->
+<path d="M0 52 Q70 18 150 44 T300 36 T400 40 V90 H0z" fill="var(--g1)"/>
+<path d="M0 70 Q90 46 190 64 T400 58 V90 H0z" fill="var(--g2)"/>
+<use href="#fl" x="18" y="44" width="16" height="28" style="color:#ff6b9d"/><use href="#fl" x="52" y="52" width="13" height="22" style="color:#fff"/><use href="#fl" x="96" y="46" width="15" height="26" style="color:#9b6bff"/>
+<use href="#fl" x="140" y="56" width="12" height="20" style="color:#ff8c42"/><use href="#fl" x="232" y="50" width="16" height="28" style="color:#ff5d5d"/><use href="#fl" x="270" y="58" width="12" height="20" style="color:#fff"/>
+<use href="#fl" x="312" y="46" width="15" height="26" style="color:#ffc233"/><use href="#fl" x="352" y="54" width="14" height="24" style="color:#ff6b9d"/><use href="#fl" x="380" y="50" width="12" height="20" style="color:#9b6bff"/>
+</svg>
+<div class="cld c1"></div><div class="cld c2"></div><div class="wrap">
+    <button class="back" id="bk">‹ Tüm kişiler</button>
+    <div class="prow">
+      <div class="av" id="pav"></div>
+      <div><h1 id="pnm"></h1><p id="psub"></p></div>
+      <div class="ring" aria-label="İlerleme">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="#f3a6d6" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 107"/></svg>
+        <b><span id="cnt">%0</span><small id="tot">tamam</small></b>
+      </div>
+    </div>
+    <div class="tabs" role="tablist"><button class="tab" id="t1" role="tab" aria-selected="true">Sorular</button><button class="tab" id="t3" role="tab" aria-selected="false">Kayıtlar</button><button class="tab" id="t2" role="tab" aria-selected="false">Profil</button></div>
+  </div></header>
+
+<style>
+.tools{padding-top:18px;display:grid;gap:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--rose);border-color:var(--plum);color:var(--plum);font-weight:600}
+.list{padding-block:6px calc(env(safe-area-inset-bottom) + 40px)}
+.grp{font:600 13px Inter;color:var(--mut);margin:20px 4px 8px}
+.it{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.it .n{flex:none;width:34px;font:600 13px Inter;color:var(--mut)}
+.it .t{flex:1;font-size:15.5px;line-height:1.35}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px}
+.dot.on{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+</style>
+  <div id="vq">
+    <div class="wrap tools">
+      <div class="two"><button class="btn pri" id="nxo">Sıradaki boş soru</button><button class="btn" id="addq">+ Kendi sorun</button></div>
+      <input class="fld" id="q" type="search" placeholder="Soru ara …">
+      <div class="chips" id="st"></div>
+      <div class="chips" id="cats"></div>
+    </div>
+    <main class="wrap list" id="list"></main>
+  </div>
+
+<style>
+.prof{padding-block:22px calc(env(safe-area-inset-bottom) + 40px);display:grid;gap:14px}
+.lab{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mut)}
+.lab .fld{color:var(--ink);font-weight:400}
+.saved{font-size:14px;color:var(--ok);min-height:21px;text-align:center}
+.lnk{background:none;border:0;color:var(--red);min-height:44px;font-size:14px}
+</style>
+  <div id="vr" hidden style="padding-top:18px">
+    <section class="wrap"><button class="btn pri" id="prgo" style="width:100%;min-height:54px;margin-bottom:14px">Bu kişiden rastgele dinle</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
+    <section class="wrap hrec" id="prec">
+    
+    <div class="chips fch"></div>
+    <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
+    <p class="cnt2"></p>
+    <div class="rl"></div>
+  </section>
+  </div>
+  <form class="wrap prof" id="vp" hidden>
+    <div class="two">
+      <label class="lab">Adı<input class="fld" id="fn" required autocomplete="off"></label>
+      <label class="lab">Soyadı<input class="fld" id="fsn" autocomplete="off"></label>
+    </div>
+    <label class="lab">Yaş grubu (soru kataloğu)<select class="fld" id="fg"></select></label>
+    <p class="msg" style="margin:-6px 2px 0">Grup değişince başka bir soru listesi görünür. Kayıtlar silinmez; eski gruba dönünce geri gelir.</p>
+    <button class="btn pri">Kaydet</button>
+    <p class="saved" id="fs"></p>
+    <button type="button" class="lnk" id="fdel">Bu kişiyi ve tüm kayıtlarını sil</button>
+  </form>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,10,20,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.ov.on{opacity:1;pointer-events:auto}
+.sh{position:fixed;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .3s ease;z-index:6;padding:10px max(5vw,20px) calc(env(safe-area-inset-bottom) + 24px)}
+.sh.on{transform:none}
+.sh .in{max-width:640px;margin:auto}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--rose);color:var(--plum);font-size:22px}
+.q{font-size:clamp(26px,6.5vw,36px);line-height:1.15;margin:14px 0 22px;text-wrap:balance}
+.box{background:var(--rose);border-radius:22px;padding:18px}
+.box h3{margin:0 0 12px;font-size:19px;color:var(--plum)}
+.msg{font-size:14px;color:var(--mut);margin:10px 2px 0;min-height:21px}
+.pl{display:flex;align-items:center;gap:14px}
+.pp{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--plum);display:grid;place-items:center}
+.pp svg{width:28px;height:28px;fill:var(--bg)}
+.pl .sk{flex:1;display:grid;gap:4px}
+.pl input[type=range]{width:100%;accent-color:var(--plum);height:28px}
+.tm{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.acts .btn{min-height:46px;font-size:14px;padding:8px}
+.clock{font:600 44px/1 Inter;font-variant-numeric:tabular-nums;text-align:center;color:var(--plum);margin:6px 0 14px;display:flex;align-items:center;justify-content:center;gap:12px}
+.rd{width:16px;height:16px;border-radius:50%;background:var(--red);animation:bl 1.2s infinite}
+.rd.p{animation:none;background:var(--mut)}
+@keyframes bl{50%{opacity:.25}}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.rm{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font-size:14px;min-height:44px;text-decoration:underline}
+</style>
+<div class="ov" id="ov"></div>
+<section class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="qt">
+  <div class="in">
+    <div class="grab"></div>
+    <div class="top"><span id="meta"></span><button class="x" id="cl" aria-label="Kapat">×</button></div>
+    <h2 class="q" id="qt"></h2>
+<style>
+.tts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-8px 0 18px}
+.tts .btn{min-height:44px;font-size:14px;padding:8px 14px}
+.tts svg{width:18px;height:18px;fill:currentColor}
+.tts label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.tts input{width:20px;height:20px;accent-color:var(--plum)}
+.tts select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:4px 8px;font-size:14px;max-width:100%}
+.tmsg{flex-basis:100%;font-size:13px;color:var(--mut);margin:0}
+</style>
+    <div class="tts" id="tts">
+      <button class="btn" id="say"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="sayl">Soruyu dinle</span></button>
+      <label><input type="checkbox" id="auto"> Cevaptan önce soruyu oku</label>
+      <select id="vsel" aria-label="Türkçe ses" hidden></select>
+    </div>
+
+<style>
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.rc .pp{width:52px;height:52px}.rc .pp svg{width:24px;height:24px}
+.rcb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.rcb label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);flex:1 1 190px}
+.rcb input[type=date]{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:4px 8px;font-size:16px;color:var(--ink)}
+.rcb .btn{min-height:42px;font-size:14px;padding:6px 12px}
+.rn{font:600 13px Inter;color:var(--plum);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.lk{font:600 12px Inter;background:var(--rose);color:var(--plum);border-radius:99px;padding:2px 10px}
+</style>
+    <div class="box" id="sHas" hidden style="margin-bottom:12px">
+      <h3 id="rh">Kayıtlar</h3>
+      <div id="recs"></div>
+      <p class="msg" id="m4"></p>
+    </div>
+
+    <div class="box" id="sNone">
+      <h3 id="nh">Cevabı kaydet</h3>
+      <div class="two"><button class="btn red" id="rStart">● Kayda başla</button><label class="btn">Ses dosyası yükle<input type="file" id="fi" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden></label></div>
+      <p class="msg" id="m1">Soruyu oku, sonra rahatça cevapla. Kaydı duraklatıp devam ettirebilirsin.</p>
+    </div>
+
+    <div class="box" id="sRec" hidden>
+      <h3>Kayıt</h3>
+      <div class="clock"><span class="rd" id="rd"></span><span id="rt">0:00</span></div>
+      <div class="two"><button class="btn" id="rPause">⏸ Duraklat</button><button class="btn pri" id="rStop">■ Bitir</button></div>
+      <button class="rm" id="rCancel">Kaydı iptal et</button>
+    </div>
+
+<style>
+.wv{position:relative;height:130px;border-radius:14px;background:var(--card);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.wv canvas{position:absolute;inset:0;width:100%;height:100%}
+.hdl{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--plum)}
+.hdl::after{content:"";position:absolute;top:50%;left:50%;width:26px;height:40px;margin:-20px 0 0 -13px;border-radius:9px;background:var(--plum);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hdl::before{content:"";position:absolute;top:50%;left:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--bg);z-index:1;box-shadow:4px 0 var(--bg),-4px 0 var(--bg)}
+.ph2{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none}
+.rngs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 2px 0;font-variant-numeric:tabular-nums}
+.fine{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.fine .btn{min-height:44px;font-size:13px;padding:6px;font-weight:500}
+</style>
+    <div class="box" id="sEdit" hidden>
+      <h3>Baştan ve sondan kes</h3>
+      <div class="wv" id="wv"><canvas id="cv"></canvas><div class="hdl" id="h1"></div><div class="hdl" id="h2"></div><div class="ph2" id="phd" hidden></div></div>
+      <div class="rngs"><span id="es">Baş 0:00</span><span id="el">Süre 0:00</span><span id="ee">Son 0:00</span></div>
+      <div class="fine"><button class="btn" data-k="s-">Baş −½ sn</button><button class="btn" data-k="s+">Baş +½ sn</button><button class="btn" data-k="e-">Son −½ sn</button><button class="btn" data-k="e+">Son +½ sn</button></div>
+      <div class="acts"><button class="btn" id="ePlay">▶ Dinle</button><button class="btn" id="eCancel">Vazgeç</button><button class="btn pri" id="eSave">Kaydet</button></div>
+      <p class="msg" id="m3">Kolları sürükle: soldaki başı, sağdaki sonu belirler.</p>
+    </div>
+
+
+    <button class="btn pri" id="rnx" hidden style="width:100%;margin-top:16px">Başka rastgele kayıt</button>
+    <div class="nav"><button class="btn" id="pv">‹ Önceki</button><button class="btn" id="nx">Sonraki ›</button></div>
+  </div>
+</section>
+
+<style>
+.dlg{position:fixed;inset:0;display:none;place-items:center;z-index:8;background:rgba(20,10,20,.45);padding:20px}
+.dlg.on{display:grid}
+.dlg form{background:var(--bg);border-radius:20px;padding:22px;width:min(440px,100%);display:grid;gap:12px}
+.dlg h2{margin:0;font-size:23px}
+</style>
+<div class="dlg" id="dP"><form id="fP">
+  <h2>Yeni kişi</h2>
+  <div class="two"><input class="fld" id="nN" placeholder="Adı" required autocomplete="off"><input class="fld" id="nS" placeholder="Soyadı" autocomplete="off"></div>
+  <label class="lab">Yaş grubu – sorular buna göre seçilir<select class="fld" id="nG"></select></label>
+  <div class="two"><button type="button" class="btn" data-close>Vazgeç</button><button class="btn pri">Ekle</button></div>
+</form></div>
+<div class="dlg" id="dQ"><form id="fQ">
+  <h2>Kendi sorunu ekle</h2>
+  <textarea class="fld" id="nQ" placeholder="Sormak istediğin soru …" required></textarea>
+  <div class="two"><button type="button" class="btn" data-close>Vazgeç</button><button class="btn pri">Ekle</button></div>
+</form></div>
+
+<div class="dlg" id="dW"><form id="fW">
+  <h2 id="wT">Şifre</h2>
+  <p class="msg" id="wP" style="margin:0"></p>
+  <input class="fld" id="w1" type="password" placeholder="Şifre" autocomplete="new-password" required>
+  <input class="fld" id="w2" type="password" placeholder="Şifreyi tekrar yaz" autocomplete="new-password">
+  <p class="msg" id="wE" style="margin:0;color:var(--red)"></p>
+  <div class="two"><button type="button" class="btn" id="wC">Vazgeç</button><button class="btn pri" id="wO">Tamam</button></div>
+</form></div>
+
+<div class="dlg" id="dR"><form onsubmit="return false">
+  <h2>Kurtarma kodun</h2>
+  <p class="msg" style="margin:0">Yönetici şifreni unutursan sadece bu kodla kurtarabilirsin. Bu kodu kâğıda yaz ve güvenli bir yerde sakla. Kod bir daha gösterilmeyecek.</p>
+  <div class="code" id="rcC"></div>
+  <button type="button" class="btn" id="rcCp">Kopyala</button>
+  <p class="msg" id="rcM" style="margin:0"></p>
+  <label class="ck"><input type="checkbox" id="rcOk"> Kodu kâğıda yazdım</label>
+  <button type="button" class="btn pri" id="rcGo" disabled>Tamam</button>
+</form></div>
+
+<audio id="au" playsinline preload="metadata"></audio>
+
+<style>
+/* Tema: çizgi film gibi neşeli bir bahar sabahı – gökyüzü, tepeler, çiçekler */
+:root{--bg:light-dark(#fff8ec,#191d3a);--card:light-dark(#ffffff,#252a50);--ink:light-dark(#2b2d42,#f4f1ff);--mut:light-dark(#77738a,#b9b4d6);
+--line:light-dark(#f2e5d2,#3a4073);--plum:light-dark(#ff4f8b,#ff8fb6);--rose:light-dark(#ffe4ef,#3d2a55);--ok:light-dark(#2fb876,#6ee7a8);
+--sky1:light-dark(#7fcbff,#2a3577);--sky2:light-dark(#d6f0ff,#4a3f8c);--g1:light-dark(#8be06a,#3f8f4a);--g2:light-dark(#5fc96e,#2f7440)}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:600}
+h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;letter-spacing:-.01em}
+.hd,.ph{background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink);position:relative;overflow:hidden}
+.hd{padding-bottom:104px}.ph{padding-bottom:0}
+.hd .wrap,.ph .wrap{position:relative;z-index:2}
+.hd p{opacity:1;color:light-dark(#1f3a5c,#e6e2ff);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px;z-index:1}
+.ph .land{height:74px;bottom:50px}
+.hd h1,.hd p{padding-right:76px}
+.sun{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:max(4vw,14px);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff4a8,#ffd23f 60%,#ffb703);box-shadow:0 0 0 12px rgba(255,214,63,.25),0 0 0 26px rgba(255,214,63,.12);z-index:1}
+.cld{position:absolute;z-index:1;width:90px;height:28px;border-radius:30px;background:rgba(255,255,255,.92);animation:drift 46s linear infinite}
+.cld::before,.cld::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cld::before{width:42px;height:42px;left:14px;top:-20px}.cld::after{width:32px;height:32px;left:44px;top:-13px}
+.c1{top:38%;left:-100px}.c2{top:14%;left:-100px;transform:scale(.7);animation-duration:64s;animation-delay:-30s;opacity:.85}
+@keyframes drift{to{left:110%}}
+:root[data-theme=dark] .cld{background:rgba(255,255,255,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cld{background:rgba(255,255,255,.18)}}
+.back{color:var(--ink);font-weight:800}
+.prow .av{border:4px solid #fff;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.prow p{opacity:1;font-weight:700;color:light-dark(#2f4a6b,#d9d4ff)}
+.prow{padding-bottom:40px}
+.ring b{color:var(--ink)}.ring svg circle:first-child{stroke:rgba(255,255,255,.7)}#arc{stroke:var(--plum)}
+.tabs{position:relative;z-index:2;background:var(--g2);box-shadow:0 0 0 100vmax var(--g2);clip-path:inset(0 -100vmax)}
+.tab{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);font:800 17px 'Baloo 2',sans-serif;border-bottom-width:4px}
+.tab[aria-selected=true]{color:#fff;border-color:#ffd23f}
+.btn{border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line);font-weight:800;transition:transform .1s}
+.btn:active{transform:translateY(2px)}
+.btn.pri{background:linear-gradient(135deg,#ff6b9d,#ff8c42);color:#fff;box-shadow:0 4px 0 #d9466f}
+.btn.red{background:linear-gradient(135deg,#ff5d5d,#ff7a59);box-shadow:0 4px 0 #c93d3d}
+.fld{border:2px solid var(--line);border-radius:16px;font-weight:600}
+.av{color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800}
+.pc{border:0;border-radius:24px;box-shadow:0 4px 0 var(--line),0 10px 24px rgba(255,140,66,.08)}
+.pc b{font-size:23px}.bar{height:9px;background:light-dark(#f4ecdf,#333968)}.bar i{background:linear-gradient(90deg,#7ed957,#36c5c8)}
+.it{border:0;border-radius:20px;box-shadow:0 3px 0 var(--line)}
+.it .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c,#ff6b9d);color:#fff;font:800 14px Nunito,system-ui,sans-serif}
+.pc .av{color:#fff}
+.pc b{color:var(--ink)}
+.hd p{font-size:clamp(19px,5.2vw,24px);line-height:1.3;max-width:none}
+.pc .av{font-size:27px}.ri .av{font-size:19px}.prow .av{font-size:32px}
+#ppl{padding-bottom:8px}
+.rcb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.rcb label{grid-column:1/-1}
+.grp{color:var(--c,var(--plum));font-size:20px;margin:24px 4px 8px}
+.chip{border:0;box-shadow:inset 0 0 0 2px var(--line);font-weight:800}
+.chip[aria-pressed=true]{background:var(--c,var(--plum));color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.dot{border-width:3px}.dot.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.sh{border-radius:30px 30px 0 0;box-shadow:0 -6px 0 #ffd23f}
+.grab{background:#ffd23f}
+.x{background:light-dark(#ffe4ef,#3d2a55)}
+.q{color:light-dark(#3b2bd1,#c9c2ff)}
+#sNone{background:light-dark(#fff3c4,#3b3560)}#sHas{background:light-dark(#e4f8d8,#23483a)}
+#sRec{background:light-dark(#ffe1e1,#4a2a3a)}#sEdit{background:light-dark(#e2f1ff,#26305e)}
+.box{border-radius:26px}.box h3{color:var(--ink);font-size:21px}
+.pp{background:linear-gradient(135deg,#ff6b9d,#ff8c42);box-shadow:0 4px 0 #d9466f}.pp svg{fill:#fff}
+.rc{border:0;border-radius:20px;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.lk{background:#9b6bff;color:#fff}
+.clock{color:#ff5d5d}
+.hdl,.hdl::after{background:#ff6b9d}
+.saved{color:var(--ok);font-weight:800}
+.empty{font-size:17px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const BIG=[
+["Çocukluk",["Nerede ve ne zaman doğdun? Doğduğun gün hakkında neler biliyorsun?","En eski hatıran ne?","Büyüdüğün ev nasıldı? Anlatır mısın?","Çocukken en yakın arkadaşların kimlerdi, birlikte neler yapardınız?","Çocukken en sevdiğin oyun neydi?","Çocukluğundan en çok özlediğin yemek hangisi?","Bayramlarda çocukken en çok neyi severdin?","Çocukken nelerden korkardın?","Çocukken büyüyünce ne olmak isterdin?","Hiç unutmadığın bir çocukluk yaramazlığın var mı?","Bir hayvanın oldu mu? Ondan bahseder misin?","Çocukluğunda sıradan bir gün nasıl geçerdi?","Çocukken sık dinlediğin bir şarkı, masal ya da hikâye var mıydı?","Çocukken en çok ne için övülür, ne için azarlanırdın?","Çocukluğundan aklında kalan en güzel hediye neydi?","Ailende doğum günleri ya da özel günler nasıl kutlanırdı?","Çocukluğunun en güzel yanı neydi?","Çocukluğunda seni şekillendiren zor bir şey yaşadın mı?","Hangi kokular sana hemen çocukluğunu hatırlatır?","Çocukluğundan bir günü yeniden yaşayabilsen hangisi olurdu?"]],
+["Anne, Baba ve Aile",["Anneni üç kelimeyle nasıl anlatırsın?","Babanı üç kelimeyle nasıl anlatırsın?","Annenden neler öğrendin?","Babandan neler öğrendin?","Annenle baban nasıl tanışmış?","Dedelerin ve ninelerin hakkında neler biliyorsun?","Kardeşlerin var mı? Çocukken ve bugün aranız nasıl?","Senin için hep önemli olan bir aile geleneği var mı?","Ailede asla unutulmaması gereken bir yemek tarifi var mı? Nasıl yapılıyor?","Ailede hep tekrar tekrar anlatılan bir hikâye var mı?","Ailemiz aslen nereden geliyor?","Akrabalarından seni en çok etkileyen kim oldu, neden?","Ailende kırgınlıklar, anlaşmazlıklar nasıl çözülürdü?","Annene ya da babana söylemek isteyip söyleyemediğin bir şey var mı?","Anne babanın hangi özelliğini kendinde görüyorsun?","Ailende tatil ya da pazar günleri nasıl geçerdi?","Evde hangi diller konuşulurdu?","Aile senin için ne demek?","Ailede özel bir hikâyesi olan bir eşya var mı?","Ailenle yaşadığın, hiç unutmak istemediğin an hangisi?"]],
+["Gençlik ve Okul",["Okul yılların nasıl geçti?","Seni en çok etkileyen öğretmenin kimdi?","En sevdiğin ve hiç sevmediğin ders hangisiydi?","Gençliğinde arkadaşların kimlerdi?","Gençken hangi müzikleri dinlerdin?","Gençken boş zamanlarında neler yapardın?","Gençken yaptığın en büyük çılgınlık neydi?","O zamanlar nasıl giyinirdin? Sevdiğin bir tarzın var mıydı?","Kendini ilk kez gerçekten büyümüş hissettiğin an hangisiydi?","Gençken hayattan neler hayal ederdin?","Gençken örnek aldığın biri var mıydı?","İlk paranı nasıl kazandın?","Gençken seni en çok ne kızdırırdı?","Gençliğinde bilinçli olarak yaşadığın büyük bir olay hangisiydi?","Gençliğinden bugüne kadar süren bir arkadaşlığın var mı?","On altı yaşındaki haline ne söylemek isterdin?","İlk büyük maceran neydi?","Gençliğinde neyle gurur duyardın?","Seve seve hatırladığın bir sınav ya da mezuniyet var mı?","O zamanki gençlerle bugünküler arasındaki en büyük fark ne?"]],
+["Aşk ve Evlilik",["Büyük aşkınla nasıl tanıştın?","Onu ilk gördüğünde ne düşündün?","İlk buluşmanız nasıldı?","O kişinin doğru kişi olduğunu ne zaman anladın?","Evlenme teklifi ya da kız isteme nasıl geçti?","Düğününüzü anlatır mısın?","Eşinde en çok neyi seviyorsun?","İyi bir evliliğin sırrı ne?","Zor zamanları birlikte nasıl atlattınız?","Birlikte en güzel hatıranız hangisi?","Sizin bir şarkınız var mı?","Aşk sana kendin hakkında ne öğretti?","Birini sevdiğini nasıl gösterirsin?","Birlikte yaptığınız en güzel tatil hangisiydi?","Eşinin seni gülümseten küçük bir alışkanlığı var mı?","Yeni âşık olmuş birine ne tavsiye edersin?","Kalbi kırık birine ne tavsiye edersin?","Yıllar içinde aşkınız nasıl değişti?","Eşine bugün hâlâ söylemek istediğin bir şey var mı?","Senin için „sonsuza kadar“ ne demek?"]],
+["Çocuklar ve Ebeveynlik",["Anne ya da baba olacağını nasıl öğrendin?","Çocuğunu ilk kez kucağına aldığında ne hissettin?","Çocuklarının isimlerini nasıl koydunuz?","Çocuğunun ilk kelimesi neydi?","Anne-baba olmanın en büyük sürprizi neydi?","Anne-baba olmanın en zor yanı neydi?","Çocuklarınla ilgili anlatmayı sevdiğin komik bir hikâye var mı?","Çocuklarında en çok neyle gurur duyuyorsun?","Anne-baba olarak neyi farklı yapmak isterdin?","Çocuklarına mutlaka aktarmak istediğin değerler neler?","Çocuklarına hangi ninniyi söylerdin ya da hangi masalı anlatırdın?","Çocuğun evden ilk ayrıldığında neler hissettin?","Çocuklarının geleceği için neler diliyorsun?","Torunlarına anne babaları hakkında ne anlatmak istersin?","Anne-baba olmak seni nasıl değiştirdi?","Senin için çok anlamlı olan sıradan bir aile anı var mı?","Çocuklarına kendi çocukları için ne tavsiye edersin?","Belki hiç tanıyamayacağın torunlarına ne söylemek istersin?","Çocuklarına en çok ne zaman hayran kaldın?","Çocuklarının asla unutmamasını istediğin şey ne?"]],
+["İş ve Hayat Yolu",["İlk gerçek işin neydi?","Hangi mesleği öğrendin ya da yaptın, bu nasıl oldu?","İşinde seni en çok ne mutlu ederdi?","İş hayatındaki en zor anın neydi?","İş hayatında en çok neyle gurur duyuyorsun?","Birlikte çalıştığın en iyi insan kimdi?","Yeniden seçebilsen hangi mesleği seçerdin?","Hayatındaki en cesur karar neydi?","Hayatını bambaşka bir yöne çeviren dönüm noktası neydi?","Başarısızlıklarla nasıl başa çıktın?","Para senin için hayatta ne ifade etti?","İş hayatına yeni başlayan birine ne tavsiye edersin?","Kendi kendine neler öğrendin?","Kaçırdığın bir fırsat oldu mu?","Hayatın boyunca sana eşlik eden bir hobin var mı?","Gerçekten iyi olduğun şey neydi?","Hayatta başardığın ve gurur duyduğun şeyler neler?","Hâlâ yapmak istediğin şeyler neler?","Gençliğinden bu yana çalışma hayatı nasıl değişti?","Aldığın en iyi tavsiye neydi?"]],
+["Memleket ve Yolculuklar",["Memleket senin için ne demek?","Kendini en çok evinde hissettiğin yeri anlatır mısın?","Hiç taşındın ya da gurbete çıktın mı? Nasıldı?","Evden uzaktayken en çok neyi özledin?","Memleketin eskiden nasıldı?","Seni en çok etkileyen yolculuk hangisiydi?","Hep gitmek istediğin yer neresi?","Dünyada seni şaşırtan bir yer oldu mu?","Bir yolculuk maceranı anlatır mısın?","En çok neyi seversin: deniz mi, dağ mı, şehir mi, köy mü?","Memleketinde en sevdiğin yer neresi?","Hangi sokak ya da mahalle senin için hatıralarla dolu?","Hayatta mutlaka görülmesi gereken bir yer var mı?","Yeni bir şehre ya da ülkeye nasıl alıştın?","Memleketinden hangi gelenekleri yaşatmak istersin?","Hangi yemek sana memleket kokar?","Tekrar dönmek istediğin bir yer var mı?","En mutlu olduğun yer neresiydi?","Senin için anlamı büyük bir hatıra eşya var mı? Neden?","Ailen bir gün senin için bir yere gitse, nereye gitmelerini isterdin?"]],
+["Günlük Hayat ve Mizah",["Mükemmel bir sabah senin için nasıl olur?","En sevdiğin yemek ne?","Başkalarına en çok ne pişirmeyi seversin?","Bütün hayatın boyunca sana eşlik eden şarkı hangisi?","Seni derinden etkileyen bir film ya da kitap var mı?","Neye her zaman gülebilirsin?","Anlatmayı sevdiğin bir fıkra anlatır mısın?","Başına gelen en utanç verici olay neydi?","Günlük hayatta senin için en önemli küçük mutluluk ne?","En sevdiğin mevsim hangisi, neden?","Başkalarını gülümseten bir alışkanlığın var mı?","Moralin bozuk olduğunda ne yaparsın?","Hep söylediğin bir söz var mı?","Sana hangi renk, hangi çiçek ve hangi koku yakışır?","En sevdiğin içecek ne – çay mı, kahve mi, başka bir şey mi?","Ailemizde yaşanan en komik olay neydi?","Başkalarıyla oynamayı en sevdiğin oyun hangisi?","Neye seve seve para harcarsın?","Seni gerçekten sinir eden şey ne?","Boş bir gününü en çok nasıl geçirmek istersin?"]],
+["Değerler ve Hayat Dersleri",["Hayatın sana öğrettiği en önemli şey ne?","Senin için en önemli değerler neler?","Mutluluk senin için ne demek?","İnanç ya da maneviyat hayatında nasıl bir yer tutuyor?","En çok neye şükrediyorsun?","Pişman olduğun bir şey var mı, bundan ne öğrendin?","Korkuyla nasıl başa çıkarsın?","Zor zamanlarda sana güç veren ne?","Ölümden sonrası hakkında ne düşünüyorsun?","Gerçek dostluk nedir?","Biri nasıl affedilir?","Senin için hangisi daha önemli: haklı olmak mı, huzurlu olmak mı?","İyi bir insanı ne iyi yapar?","Hayat boyunca fikrini değiştirdiğin bir konu var mı?","Nasıl hatırlanmak istersin?","Hayata yeniden başlasan neyi farklı yapardın?","Hangi atasözüne göre yaşıyorsun?","Yaşlanmak sana ne öğretti?","Hayatta gerçekten önemli olan ne, önemsiz olan ne?","Dünyaya ne bırakmak istersin?"]],
+["Sevdiklerine Mesajlar",["Ailen seni özlediğinde onlara ne söylemek istersin?","Doğum gününde sevdiklerinin ne yapmasını istersin?","Çocuklarına yol azığı olarak hangi sözleri bırakmak istersin?","Torunlarına ne söylemek istersin?","On yıl sonra ailen için neler diliyorsun?","Özür dilemek istediğin bir şey var mı?","Bir kez daha teşekkür etmek istediğin kim?","Bayramlarda senin adına hangi gelenek sürdürülsün?","Sevdiklerin üzgün olduğunda ne yapsınlar?","Seni düşündüklerinde hangi şarkıyı dinlesinler?","Çocuğuna düğününde ne söylemek istersin?","Yeni doğan bir torununa ne söylemek istersin?","Zor bir kararın önünde duran birine ne söylemek istersin?","Aileden biri başarılı olduğunda ona ne söylemek istersin?","Seni anma gününde sevdiklerin ne yapsın?","Hangi hikâyen hep anlatılmaya devam etsin?","Sevdiklerinin her birine hiç unutmayacağı bir cümle söyler misin?","Seni düşündüklerinde senin hakkında ne söylenmesini istersin?","Senden sonra gelenlere duan, dileğin ne?","Şimdi son bir şey söyleyebilsen, ne olurdu?"]],
+["Bayramlar ve Gelenekler", ["Çocukken bayram sabahları nasıl geçerdi?", "Bayramlarda kimlerin elini öperdin?", "Aldığın en güzel bayram harçlığı ya da hediyesi neydi?", "Ramazan ayına dair aklında kalan en güzel hatıra ne?", "Kurban Bayramı'nı ailende nasıl geçirirdiniz?", "Yeni yıl senin için ne ifade eder?", "Eskiden ailede düğünler nasıl yapılırdı?", "Kına gecesine dair bir hatıran var mı?", "Ailede bir bebek doğduğunda neler yapılırdı?", "Asker uğurlamasına ya da bir yolculuğa uğurlamaya dair bir hatıran var mı?", "Nazar, dilek, adak gibi geleneklerden hangilerini bilirsin?", "Hıdrellez ya da baharı karşılama geleneklerini bilir misin?", "Ailende misafir nasıl ağırlanırdı?", "Komşuya tabak geri verilirken içine ne konurdu?", "Senin için en anlamlı gelenek hangisi?", "Unutulmaya yüz tutmuş ama yaşatılmasını istediğin bir gelenek var mı?", "Ailede söylenen özel dualar ya da iyi dilekler var mı?", "Yeni bir eve taşınınca ailede neler yapılırdı?", "Bayram sofrasında mutlaka ne olurdu?", "Torunlarının hangi geleneği sürdürmesini istersin?"]],
+["Mutfak ve Tarifler", ["Mutfakta ilk öğrendiğin yemek neydi?", "Yemek yapmayı kimden öğrendin?", "Senin en meşhur yemeğin hangisi? Nasıl yapılır?", "Annenin en güzel yaptığı yemek neydi?", "Sofranızda hiç eksik olmayan şey neydi?", "Kışlık hazırlıkları nasıl yapardınız? Salça, turşu, erişte …", "Bir tarifinin sırrını bize verir misin?", "En sevdiğin tatlıyı nasıl yaparsın?", "Evde ekmek ya da hamur işi yapar mıydınız? Anlatır mısın?", "Misafire en çok ne ikram edersin?", "Mutfakta başına gelen komik bir olay var mı?", "Hiç sevmediğin bir yemek var mı?", "Çay nasıl demlenir? Senin usulün ne?", "Kahvaltı sofrası senin için nasıl olmalı?", "Hasta olunca sana ne pişirirlerdi?", "Memleketine özgü bir yemeği anlatır mısın?", "Çocukken en çok hangi meyveyi severdin?", "Bayramlarda ailede hangi yemekler yapılırdı?", "Yemek yaparken hangi şarkıları söyler ya da dinlersin?", "Torunlarına hangi tarifini miras bırakmak istersin?"]],
+["Dostluk ve Komşuluk", ["Hayatındaki en eski arkadaşın kim?", "Bir arkadaşın için yaptığın en büyük fedakârlık neydi?", "Bir arkadaşının senin için yaptığı, unutamadığın iyilik ne?", "Eskiden komşuluk nasıldı?", "Unutamadığın bir komşun var mı?", "Yolların ayrıldığı ama özlediğin bir arkadaşın var mı?", "Arkadaşlarınla en çok nerede buluşurdunuz?", "Küsüp sonra barıştığın bir dostluğu anlatır mısın?", "Seni en iyi anlayan dostun kimdi?", "Bir dostta en çok neye önem verirsin?", "Arkadaşlarınla yaşadığın en büyük macera neydi?", "Mektuplaştığın biri oldu mu?", "Hayatına sonradan giren önemli bir dostun var mı?", "Hiç tanımadığın birinin sana yaptığı bir iyiliği hatırlıyor musun?", "Mahallende herkesin tanıdığı ilginç biri var mıydı?", "Arkadaşlarınla en çok güldüğün anı anlatır mısın?", "Zor zamanında yanında kim vardı?", "Bir arkadaşına söyleyemediğin bir teşekkür var mı?", "Gerçek bir dostu nasıl tanırsın?", "Arkadaşlarına bir mesaj bırakmak ister misin?"]],
+["Eski Zamanlar", ["Çocukken evinizde hangi eşyalar vardı?", "Evinize ilk televizyon ya da telefon ne zaman geldi?", "Eskiden insanlar haberleri nasıl öğrenirdi?", "İlk bindiğin arabayı, treni ya da uçağı hatırlıyor musun?", "Gençliğinde ekmek, sinema bileti gibi şeyler kaça alınırdı?", "Eskiden okula nasıl giderdin?", "Çocukken sokakta hangi oyunları oynardınız?", "O zamanlar en sevilen şarkılar ve şarkıcılar kimlerdi?", "Hayatında yaşadığın en büyük değişiklik ne oldu?", "Hangi icat hayatını en çok değiştirdi?", "Eskiden daha güzel olan ne vardı?", "Bugün daha güzel olan ne var?", "Unutamadığın bir kış ya da kar hatıran var mı?", "Deprem, sel ya da zor bir olay yaşadın mı? Nasıl atlattınız?", "Eskiden kıyafetler nasıl alınır ya da dikilirdi?", "İlk fotoğrafını ne zaman çektirdin?", "Mektup ya da telgraf gibi eski haberleşme yollarını kullandın mı?", "Eskiden eğlenceler, toplantılar nasıl olurdu?", "O zamanlardan kalan, hâlâ sakladığın bir eşya var mı?", "Gelecekte insanlar bizim zamanımızı nasıl hatırlasın istersin?"]],
+["Hayal ve Merak", ["Bir zaman makinen olsa hangi yıla giderdin?", "Tarihten biriyle tanışabilsen kim olurdu?", "Bir günlüğüne başka biri olabilsen kim olurdun?", "Piyangodan büyük ikramiye çıksa ilk ne yapardın?", "Bir süper gücün olsa hangisini isterdin?", "Dünyanın neresinde bir yıl yaşamak isterdin?", "Hayatının filmi çekilse adı ne olurdu?", "O filmde seni kim oynasın isterdin?", "Bir hayvan olsan hangisi olurdun?", "Hiç denemediğin ama denemek istediğin bir şey ne?", "Bir dil daha öğrenebilsen hangisi olurdu?", "Bir çalgı çalabilsen hangisi olurdu?", "Issız bir adaya üç şey götürebilsen neler olurdu?", "Sana bir dilek hakkı verilse ne dilerdin?", "Yeniden yirmi yaşında olsan ne yapardın?", "Bir kitap yazsan konusu ne olurdu?", "Dünyadaki bir sorunu çözebilsen hangisini çözerdin?", "Sence yüz yıl sonra dünya nasıl olacak?", "Hep merak ettiğin bir şey var mı?", "Bugün hayatında bir şeyi değiştirebilsen ne olurdu?"]]
+];
+const KID=[
+["Ben ve Ailem",["Adın ne, kaç yaşındasın?","Kendini üç kelimeyle anlatır mısın?","Ailende kimler var? Her birini anlatır mısın?","Annenin en sevdiğin yanı ne?","Babanın en sevdiğin yanı ne?","Kardeşinle ya da kuzenlerinle en çok ne oynarsın?","Ailenle yaptığın en eğlenceli şey ne?","Dedenle, ninenle neler yaparsın?","Evde en sevdiğin yer neresi?","Ailene ne söylemek istersin?"]],
+["Sevdiğim Şeyler",["En sevdiğin renk ne?","En sevdiğin yemek ne?","En sevdiğin hayvan hangisi, neden?","En sevdiğin oyuncak ne?","En sevdiğin oyun hangisi?","En sevdiğin şarkıyı söyler misin?","En sevdiğin çizgi film ya da masal hangisi?","En sevdiğin tatlı ne?","En sevdiğin mevsim hangisi?","Dünyada en çok neyi seviyorsun?"]],
+["Okul ve Arkadaşlar",["Okulun ya da anaokulun nasıl?","En sevdiğin öğretmenin kim, neden?","En iyi arkadaşın kim? Onu anlatır mısın?","Arkadaşlarınla en çok ne oynarsın?","Okulda en sevdiğin ders ya da etkinlik ne?","Okulda seni en çok ne güldürür?","İyi bir arkadaş nasıl olur?","Bugün okulda ne öğrendin?","Okulda zor bulduğun bir şey var mı?","Arkadaşına bir hediye verecek olsan ne verirdin?"]],
+["Hayaller",["Büyüyünce ne olmak istiyorsun?","Sihirli bir değneğin olsa ne yapardın?","Üç dileğin olsa ne dilerdin?","Bir süper gücün olsa hangisi olurdu?","Uçabilseydin nereye uçardın?","Bir günlüğüne öğretmen olsan ne yapardın?","Bir hayvana dönüşebilsen hangisi olurdu?","Kendi evini yapsan nasıl olurdu?","Dünyanın bir kuralını değiştirebilsen hangisini değiştirirdin?","Büyüyünce nerede yaşamak istersin?"]],
+["Duygular",["Seni en çok ne mutlu eder?","Üzüldüğünde ne yaparsın?","Nelerden korkarsın?","Kızdığında sakinleşmek için ne yaparsın?","En son ne zaman kahkahalarla güldün?","Kendini en güvende hissettiğin yer neresi?","Birine yardım ettiğinde ne hissedersin?","Üzüldüğünde sana en çok kim sarılır?","Kendinde en çok neyi seviyorsun?","Seni gururlandıran bir şeyi anlatır mısın?"]],
+["Hatıralar",["Hatırladığın en eski şey ne?","Şimdiye kadarki en güzel günün hangisiydi?","En sevdiğin bayram ya da kutlama hangisi?","En güzel doğum günün hangisiydi?","Gittiğin en güzel yer neresi?","Yaz tatilinde en çok ne yapmayı seversin?","Kar yağınca neler yaparsın?","Başına gelen en komik olay neydi?","Bir maceranı anlatır mısın?","Bu yıl öğrendiğin en güzel şey ne?"]],
+["Eğlence",["Bildiğin bir fıkra ya da bilmece var mı?","Bir hayvan taklidi yapar mısın?","Bize bir şarkı söyler misin?","Bir masal uydurur musun?","Bir tekerleme söyler misin?","Sayıları ya da alfabeyi söyler misin?","Sence en komik kelime hangisi?","Annenin ya da babanın taklidini yapar mısın?","Ezbere bildiğin bir dua ya da şiir var mı?","Bize bir şey öğretir misin?"]],
+["Merak Ettiklerim",["Sence gökyüzü neden mavi?","Sence yıldızlarda ne var?","Hayvanlar konuşabilseydi ne derlerdi?","Sence dünyanın en güzel yeri neresi?","Sence büyükler neden işe gider?","Sence büyük olmak nasıl bir şey?","Mutlu olmak ne demek?","Sence dünyada herkesin neye ihtiyacı var?","Merak ettiğin bir şey var mı?","Rüyanda en çok neler görürsün?"]],
+["İyilik",["İyi bir insan nasıl olur?","Paylaşmak neden önemli?","Biri üzgün olduğunda ne yaparsın?","Yalan söylemek neden kötü?","Hayvanlara nasıl davranmalıyız?","Doğayı nasıl koruyabiliriz?","Sana yapılan en güzel iyilik neydi?","Teşekkür etmek istediğin biri var mı?","Özür dilemek zor mu? Neden?","Dünyayı daha güzel yapmak için ne yapardın?"]],
+["Büyüyünce Dinle",["Büyüdüğünde kendine ne söylemek istersin?","Annene bir mesaj bırakır mısın?","Babana bir mesaj bırakır mısın?","Kardeşine ya da kuzenine ne söylemek istersin?","Dedene, ninene ne söylemek istersin?","Seni sevenlere ne söylemek istersin?","Büyüdüğünde hâlâ sevmek istediğin şey ne?","Büyüdüğünde unutmamak istediğin şey ne?","Yirmi yaşındaki haline bir soru sorar mısın?","Herkese iyi geceler der misin?"]]
+];
+const GEN=[
+["Ben Kimim",["Kendini üç kelimeyle nasıl anlatırsın?","Seni en iyi tanıyan kişi kim?","İnsanların senin hakkında bilmediği bir şey ne?","En güçlü yanın ne?","Geliştirmek istediğin bir yanın var mı?","Şu an hayatında en önemli şey ne?","Seni en çok ne motive ediyor?","Gün içinde en sevdiğin an hangisi?","Kendinle gurur duyduğun son şey neydi?","Kimden etkilendin, kime benzemek istersin?","Kendini en özgür hissettiğin an hangisi?","Bugünkü halini bir şarkıyla anlatsan hangisi olurdu?"]],
+["Aile",["Ailende en çok kime yakınsın, neden?","Annenden öğrendiğin en önemli şey ne?","Babandan öğrendiğin en önemli şey ne?","Kardeşlerinle aran nasıl?","Ailenle en sevdiğin gelenek hangisi?","Çocukluğundan en güzel aile hatıran ne?","Ailenle anlaşamadığın konular neler?","Dedelerinden, ninelerinden aklında ne kaldı?","Ailene hiç söylemediğin ama söylemek istediğin bir şey var mı?","Kendi aileni kurarsan neyi aynı, neyi farklı yaparsın?","Evden ayrılınca en çok neyi özlersin?","Aile senin için ne demek?"]],
+["Çocukluk Hatıraları",["En eski hatıran ne?","Çocukken en sevdiğin oyun neydi?","Çocukluk arkadaşların kimlerdi?","Çocukken nelerden korkardın?","Çocukken büyüyünce ne olmak isterdin?","Çocukluğunun en komik olayı neydi?","Çocukken en sevdiğin oyuncak neydi?","Çocukken en sevdiğin yemek neydi?","Bayramlarda neler yapardınız?","Çocukluğundan özlediğin bir şey var mı?","Çocukken yaptığın bir yaramazlığı anlatır mısın?","Küçük haline ne söylemek isterdin?"]],
+["Okul ve Öğrenmek",["Okul hayatın nasıl geçiyor ya da geçti?","Seni en çok etkileyen öğretmenin kim?","En sevdiğin ders hangisi?","Okulda yaşadığın unutulmaz bir an var mı?","Zorlandığın bir dönem oldu mu, nasıl atlattın?","Sınav stresiyle nasıl başa çıkıyorsun?","Okulda değil de hayatta öğrendiğin bir şey ne?","En son neyi öğrenmekten keyif aldın?","Hangi konuyu daha çok öğrenmek isterdin?","Okul arkadaşlarından kim hayatında önemli?","Mezuniyetini ya da özel bir okul gününü anlatır mısın?","Okula yeni başlayan birine ne tavsiye edersin?"]],
+["Arkadaşlık ve Aşk",["En yakın arkadaşın kim, nasıl tanıştınız?","İyi bir arkadaş nasıl olur?","Arkadaşlarınla en güzel anın hangisi?","Biten bir arkadaşlıktan ne öğrendin?","Seni gerçekten anlayan birini nasıl tanırsın?","İlk aşkını hatırlıyor musun?","Sence âşık olmak nasıl bir his?","Bir ilişkide senin için en önemli şey ne?","Kalbin kırıldığında ne yaptın?","Arkadaşlarına teşekkür etmek istediğin bir şey var mı?","Hayatına giren en önemli insan kim oldu?","Gelecekteki eşine ne söylemek istersin?"]],
+["Hobiler ve Zevkler",["Boş zamanında en çok ne yaparsın?","En sevdiğin müzik ya da sanatçı kim?","Seni etkileyen bir film, dizi ya da kitap var mı?","En sevdiğin yemek ne?","Hangi sporu seversin ya da yaparsın?","Telefonunda en çok ne yaparsın?","Bir yeteneğin var mı, gösterir misin?","En sevdiğin mekân neresi?","Hangi ünlüyle bir gün geçirmek isterdin?","Tarzını nasıl anlatırsın?","Son zamanlarda keşfettiğin güzel bir şey ne?","Mükemmel bir hafta sonu nasıl olur?"]],
+["Hayaller ve Gelecek",["On yıl sonra kendini nerede görüyorsun?","Hangi mesleği yapmak istiyorsun, neden?","Hayatında mutlaka yapmak istediğin üç şey ne?","Dünyada en çok nereyi görmek istersin?","Çok paran olsa onunla ne yapardın?","Gelecekle ilgili seni ne korkutuyor?","Gelecekle ilgili seni ne heyecanlandırıyor?","Nasıl bir ev hayal ediyorsun?","Bir gün çocuğun olsun ister misin?","Dünyada bir şeyi değiştirebilsen ne olurdu?","Başarı senin için ne demek?","Kırk yaşındaki haline ne sormak isterdin?"]],
+["Duygular ve Zor Zamanlar",["Seni en çok ne mutlu ediyor?","Üzgün olduğunda sana ne iyi gelir?","Hayatındaki en zor anı anlatabilir misin?","Zor bir zamanda sana kim destek oldu?","Stresle nasıl başa çıkıyorsun?","Sence ağlamak zayıflık mı?","Kendini yalnız hissettiğinde ne yaparsın?","Kendini affetmek zorunda kaldığın bir şey oldu mu?","Seni en çok ne kızdırıyor?","Kendinde değiştirdiğin bir şey var mı?","Seni hep güldüren biri var mı?","Zor günler yaşayan bir arkadaşına ne derdin?"]],
+["Değerler ve Dünya",["Senin için en önemli değerler neler?","İyi bir insan nasıl olur?","İnanç hayatında nasıl bir yer tutuyor?","Hangi konuda fikrin ailenden farklı?","Haksızlığa uğradığında ne yaparsın?","Dünyada seni en çok ne üzüyor?","Dünyada seni en çok ne umutlandırıyor?","Sana yol gösteren bir söz ya da atasözü var mı?","Doğa ve hayvanlar senin için ne ifade ediyor?","Sence mutluluğun sırrı ne?","Kime hayranlık duyuyorsun, neden?","Nasıl biri olarak hatırlanmak istersin?"]],
+["Mesajlar",["Gelecekteki haline bir mesaj bırakır mısın?","Annene ne söylemek istersin?","Babana ne söylemek istersin?","Kardeşlerine ne söylemek istersin?","En yakın arkadaşına ne söylemek istersin?","Bir gün çocukların olursa onlara ne söylemek istersin?","Dedene, ninene ne söylemek istersin?","Teşekkür etmek istediğin biri var mı?","Özür dilemek istediğin biri var mı?","Seni sevenlere ne söylemek istersin?","Senin yaşındaki gençlere ne tavsiye edersin?","Şimdi son bir şey söyleyebilsen, ne olurdu?"]]
+];
+const GROUPS={cocuk:{l:'Çocuk (4–12 yaş)',s:'Çocuk',C:KID,px:'k'},genc:{l:'Genç (13–25 yaş)',s:'Genç',C:GEN,px:'g'},buyuk:{l:'Yetişkin ve büyükler (26+ yaş)',s:'Yetişkin',C:BIG,px:''}};
+for(const g of Object.values(GROUPS)){g.base=[];g.C.forEach(([cat,l],ci)=>l.forEach(t=>g.base.push({id:g.px+(g.base.length+1),cat,ci,t})))}
+/* Kimlikler sabit kalsın diye sıralama sonradan: mesajlar kategorisi hep en sonda */
+{const g=GROUPS.buyuk,L='Sevdiklerine Mesajlar';g.C=[...g.C.filter(c=>c[0]!=L),...g.C.filter(c=>c[0]==L)];const ix=new Map(g.C.map((c,i)=>[c[0],i]));g.base.forEach(q=>q.ci=ix.get(q.cat));g.base.sort((a,b)=>a.ci-b.ci||(+a.id)-(+b.id))}
+const G=p=>GROUPS[(p&&p.grp)||'buyuk'];
+const CC=['#ff6b9d','#ff8c42','#f5b800','#5cc46b','#28b8bd','#4d9fff','#9b6bff','#ff5d5d','#2fbf71','#e05dce','#ff9f1c','#3bb4ff','#c77dff','#40c057','#ff6f91'],cc=i=>i==99?'#8a8fa8':CC[i%CC.length];
+const PC=['#ff6b9d','#4d9fff','#ff8c42','#5cc46b','#9b6bff','#28b8bd','#f5b800','#ff5d5d'],pcol=p=>PC[[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)%PC.length];
+const grpOpts=Object.entries(GROUPS).map(([k,g])=>`<option value="${k}">${g.l}</option>`).join('');
+const OWN='Kendi sorularım';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')};
+const ini=p=>((p.name||'?').trim().charAt(0)+(p.sur||'').trim().charAt(0)).toLocaleUpperCase('tr');
+const full=p=>[p.name,p.sur].filter(Boolean).join(' ');
+
+/* ================== FIREBASE AYARLARI ==================
+   Firebase konsolu › Proje ayarları › Uygulamalarınız › firebaseConfig
+   değerlerini aşağıya yapıştır. */
+const FB_CONFIG={
+  apiKey:"AIzaSyBZUgoJIh2flCdR4lNU8q4VxeB4G-St2Y0",
+  authDomain:"schulwegend.firebaseapp.com",
+  databaseURL:"https://hatiralar.europe-west1.firebasedatabase.app",
+  projectId:"schulwegend",
+  storageBucket:"schulwegend.firebasestorage.app",
+  messagingSenderId:"662513011948",
+  appId:"1:662513011948:web:83b3a89fb5310af12769c9"
+};
+/* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
+   Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
+const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
+const SURUM="1.0 · 04.12.2026";
+/* ======================================================== */
+
+/* ---- Bulut: Firebase Realtime Database ----
+   persons/{kişi}           → ad, soyad, yaş grubu, kendi soruları
+   recs/{kişi}/{soru}/{kayıt} → tarih, kesim noktaları, şifre bilgileri (ses yok)
+   audio/{kayıt}            → ses dosyası (base64 parçalar; şifreliyse şifreli hâli)
+   admin                    → yönetici açık anahtarı + şifreli gizli anahtar */
+let fdb=null,fauth=null,synced=0,subs=[];
+const P=new Map(),A=new Set(),M=new Map(),R=new Map();let AQ=new Set();
+const reidx=()=>{AQ=new Set([...A].map(k=>k.split(':').slice(0,2).join(':')))};
+const b64=buf=>{const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>{const b=atob(s||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const encW=w=>w&&{salt:b64(w.salt),iv:b64(w.iv),enc:b64(w.enc)},decW=w=>w&&{salt:ub64(w.salt),iv:ub64(w.iv),enc:ub64(w.enc)};
+const ref=p=>fdb.ref(p);
+const ridOf=k=>k.split(':')[2];
+const pathOf=k=>{const[p,q,r]=k.split(':');return `recs/${p}/${q}/${r}`};
+/* Bu cihazda ses önbelleği – aynı kaydı tekrar indirmemek için */
+let cdb=null;const cready=new Promise(res=>{try{const r=indexedDB.open('hatiralar-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{cdb=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+function cop(mode,fn){return cready.then(()=>new Promise(res=>{if(!cdb){res(null);return}try{const q=fn(cdb.transaction('a',mode).objectStore('a'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}))}
+const cget=k=>cop('readonly',s=>s.get(k)),cput=(k,v)=>cop('readwrite',s=>s.put(v,k)),cdel=k=>cop('readwrite',s=>s.delete(k));
+async function putAudio(rid,bytes,type){const s=b64(bytes),C=800000,c={};for(let i=0,n=0;i<s.length;i+=C,n++)c['p'+n]=s.slice(i,i+C);
+  await ref('audio/'+rid).set({c,n:Object.keys(c).length,type:type||'',size:bytes.byteLength});await cput(rid,{bytes:new Uint8Array(bytes),type})}
+async function getAudio(rid){const c=await cget(rid);if(c)return c;
+  const v=(await ref('audio/'+rid).get()).val();if(!v||!v.c)throw new Error('Ses bulunamadı');
+  const out={bytes:ub64(Array.from({length:v.n},(_,i)=>v.c['p'+i]).join('')),type:v.type};await cput(rid,out);return out}
+async function dropAudio(rid){await ref('audio/'+rid).remove();await cdel(rid)}
+
+function refresh(){
+  if(synced<2)return;$('boot').hidden=true;
+  if(!$('home').hidden){renderHome();return}
+  if(pid&&!P.has(pid)){if($('sh').classList.contains('on'))closeQ();home();return}
+  head();if(ptab==1)list();else if(ptab==3)RL.p.render();
+  if($('sh').classList.contains('on')&&!$('sNone').hidden&&au.paused&&!speaking&&!$('dW').classList.contains('on')&&cur)loadRecs().then(()=>state('sNone'))}
+function startSync(){stopSync();synced=0;$('boot').hidden=false;
+  const on=(p,f)=>{const r=ref(p);r.on('value',f,denied);subs.push(r)};
+  on('persons',s=>{P.clear();const v=s.val()||{};for(const id in v)P.set(id,{extra:[],hid:[],...v[id],id});if(synced<2)synced++;refresh()});
+  on('recs',s=>{A.clear();M.clear();R.clear();const v=s.val()||{};
+    for(const p in v)for(const q in v[p])for(const r in v[p][q]){const k=p+':'+q+':'+r,m=v[p][q][r];A.add(k);R.set(k,m);M.set(k,{date:m.date||'',created:m.created||0,lock:!!m.lock})}
+    reidx();if(synced<2)synced++;refresh()});
+  on('admin',s=>{const v=s.val();ADM=v?{pub:ub64(v.pub),wp:decW(v.wp),wr:decW(v.wr),created:v.created}:null;if(!ADM)admPriv=null;if(!$('home').hidden)admRender()})}
+function stopSync(){subs.forEach(r=>r.off());subs=[]}
+function denied(err){stopSync();$('boot').hidden=true;showLogin(/permission/i.test(err&&err.message||'')?'Bu hesabın uygulamaya erişim izni yok. Yöneticiye sor.':'Bağlantı hatası: '+(err&&err.message||''));try{fauth.signOut()}catch(e){}}
+function showLogin(msg){$('login').hidden=false;$('lerr').textContent=msg||''}
+function initFB(){
+  if(!FB_CONFIG.apiKey||!window.firebase){$('boot').hidden=true;showLogin(window.firebase?'Firebase ayarları henüz girilmedi.':'Firebase yüklenemedi. İnternet bağlantını kontrol et.');['lpw','lgo'].forEach(i=>$(i).hidden=true);return}
+  firebase.initializeApp(FB_CONFIG);fauth=firebase.auth();fdb=firebase.database();
+  fauth.onAuthStateChanged(u=>{if(u){$('login').hidden=true;startSync()}else{stopSync();P.clear();A.clear();M.clear();R.clear();$('boot').hidden=true;showLogin();setTimeout(()=>$('lpw').focus(),100)}})}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lgo').disabled=true;$('lgo').textContent='Açılıyor …';
+  try{await fauth.signInWithEmailAndPassword(AILE_MAIL,PIN_ON+$('lpw').value.trim())}
+  catch(err){const c=err.code||'';$('lerr').textContent=/invalid|wrong|not-found|credential/.test(c)?'Kod yanlış.':/too-many/.test(c)?'Çok fazla deneme. Biraz bekle.':/network/.test(c)?'İnternet bağlantısı yok.':'Açılmadı: '+(err.message||c);$('lpw').value='';$('lpw').focus()}
+  $('lgo').disabled=false;$('lgo').textContent='Aç'});
+
+/* ---- Kişi yardımcıları ---- */
+let pid=null,fil='hepsi',cat=-1,term='',cur=null;
+const per=()=>P.get(pid);
+function qs(p){p=p||per();const h=new Set(p.hid||[]);return [...G(p).base.filter(q=>!h.has(q.id)),...(p.extra||[]).map((x,i)=>({id:x.id,cat:OWN,ci:99,t:x.t,own:1}))]}
+const ak=(p,q)=>p+':'+q;
+const done=(p)=>qs(P.get(p)).filter(q=>AQ.has(ak(p,q.id))).length;
+const avHTML=p=>esc(ini(p));
+const saveP=p=>{P.set(p.id,p);const{id,...v}=p;return ref('persons/'+id).set(JSON.parse(JSON.stringify(v)))};
+
+/* ---- Ana sayfa ---- */
+function home(){
+  $('home').hidden=false;$('person').hidden=true;pid=null;renderHome();window.scrollTo(0,0)}
+function renderHome(){
+  const ps=[...P.values()].sort((a,b)=>a.created-b.created);
+  $('ppl').innerHTML=(ps.length?ps.map(p=>{const n=done(p.id),t=qs(p).length;
+    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · %${t?Math.round(n/t*100):0} tamamlandı</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
+    :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
+    +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
+  hrender();
+}
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dtr=s=>s?s.split('-').reverse().join('.'):'';
+function qtext(p,qid){const x=(p.extra||[]).find(e=>e.id==qid);if(x)return x.t;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.t}return 'Soru'}
+const allRecs=()=>[...M].map(([k,m])=>{const[p,q]=k.split(':');return{k,p,q,d:m.date||(m.created?dstr(new Date(m.created)):''),c:m.created,lock:m.lock}}).filter(x=>P.has(x.p));
+/* Tarih filtreli kayıt listesi – ana sayfada ve kişi sayfasında aynı */
+function recList(root,scope){const st={f:'hafta'},q=c=>root.querySelector(c);
+  function range(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+    if(st.f=='bugun')return[dstr(n),dstr(n)];
+    if(st.f=='hafta'){const w=(n.getDay()+6)%7;return[dstr(new Date(y,m,d-w)),dstr(new Date(y,m,d-w+6))]}
+    if(st.f=='ay')return[dstr(new Date(y,m,1)),dstr(new Date(y,m+1,0))];
+    if(st.f=='aralik')return[q('.r1').value||'0000-01-01',q('.r2').value||'9999-12-31'];return null}
+  function render(){const sp=scope();
+    q('.fch').innerHTML=[['bugun','Bugün'],['hafta','Bu hafta'],['ay','Bu ay'],['tumu','Tümü'],['aralik','Tarih seç']].map(([k,l])=>`<button class="chip" data-h="${k}" aria-pressed="${st.f==k}">${l}</button>`).join('');
+    q('.rng2').hidden=st.f!='aralik';const r=range();
+    const it=allRecs().filter(x=>(!sp||x.p==sp)&&(!r||(x.d>=r[0]&&x.d<=r[1]))).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+    q('.cnt2').textContent=it.length?it.length+' kayıt':'';
+    q('.rl').innerHTML=it.length?it.slice(0,150).map(x=>{const p=P.get(x.p);return `<button class="ri" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${sp?'':esc(full(p))+(x.lock?' · ':'')}${x.lock?'Şifreli':''}</span></span><span class="d">${esc(dtr(x.d))}</span></button>`}).join('')
+      :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
+  q('.fch').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){st.f=b.dataset.h;render()}});
+  q('.r1').addEventListener('change',render);q('.r2').addEventListener('change',render);
+  q('.rl').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;unlock();go(b.dataset.p);openQ(b.dataset.q,b.dataset.k)});
+  return{render}}
+const go=p=>{if($('home').hidden){if(pid!=p)openP(p,0,ptab)}else pid=p};
+const RL={h:recList($('hrec'),()=>null),p:recList($('prec'),()=>pid)};
+function hrender(){RL.h.render();rpRender();admRender()}
+
+/* Rastgele dinle */
+let rsel=new Set(),rpool=null;
+function rpRender(){const ps=[...P.values()].sort((a,b)=>a.created-b.created);for(const k of [...rsel])if(!P.has(k))rsel.delete(k);
+  $('rp').innerHTML=`<button class="chip" data-r="" aria-pressed="${!rsel.size}">Herkes</button>`+ps.map(p=>`<button class="chip" data-r="${esc(p.id)}" aria-pressed="${rsel.has(p.id)}" style="--c:${pcol(p)}">${esc(full(p))}</button>`).join('')}
+$('rp').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;if(!k)rsel.clear();else rsel.has(k)?rsel.delete(k):rsel.add(k);rpRender()});
+function playRandom(pool,msgEl){const it=allRecs().filter(x=>!x.lock&&pool(x.p));
+  if(!it.length){msgEl.textContent='Seçilen kişilerde henüz dinlenebilir kayıt yok.';return}
+  msgEl.textContent='';unlock();let x=it[Math.floor(Math.random()*it.length)];
+  if(it.length>1&&cur&&$('sh').classList.contains('on')){let g=0;while(x.q==cur.id&&x.p==pid&&g++<20)x=it[Math.floor(Math.random()*it.length)]}
+  rpool={pool,msgEl};go(x.p);openQ(x.q,x.k,true)}
+$('rgo').addEventListener('click',()=>{const s=new Set(rsel);playRandom(p=>!s.size||s.has(p),$('rmsg'))});
+$('prgo').addEventListener('click',()=>{const me=pid;playRandom(p=>p==me,$('prmsg'))});
+$('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p);if(e.target.id=='addp'){$('fP').reset();$('nG').value='buyuk';$('dP').classList.add('on');$('nN').focus()}});
+$('fP').addEventListener('submit',async e=>{e.preventDefault();const p={id:'p'+Date.now(),name:$('nN').value.trim(),sur:$('nS').value.trim(),grp:$('nG').value,created:Date.now(),extra:[],hid:[]};await saveP(p);$('dP').classList.remove('on');openP(p.id,true)});
+$('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
+
+/* ---- Kişi sayfası ---- */
+function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('person').hidden=false;tab(prof?2:keep||1);window.scrollTo(0,0)}
+function head(){const p=per();$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
+  const n=done(pid),t=qs().length;$('cnt').textContent='%'+(t?Math.round(n/t*100):0);$('tot').textContent='tamam';
+  $('arc').setAttribute('stroke-dasharray',(t?n/t*106.8:0).toFixed(1)+' 107')}
+let ptab=1;function tab(n){ptab=n;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2);$('t3').setAttribute('aria-selected',n==3);$('vq').hidden=n!=1;$('vp').hidden=n!=2;$('vr').hidden=n!=3;head();n==1?list():n==2?prof():RL.p.render()}
+
+$('t1').addEventListener('click',()=>tab(1));$('t3').addEventListener('click',()=>tab(3));$('t2').addEventListener('click',()=>tab(2));$('bk').addEventListener('click',home);
+
+function vis(){return qs().filter(q=>(cat==-1||q.ci==cat)&&(fil=='hepsi'||(fil=='tamam')==AQ.has(ak(pid,q.id)))&&(!term||q.t.toLocaleLowerCase('tr').includes(term)))}
+function list(){
+  const hasOwn=(per().extra||[]).length;
+  $('st').innerHTML=[['hepsi','Hepsi'],['bos','Cevapsız'],['tamam','Cevaplanan']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${fil==k}">${l}</button>`).join('');
+  $('cats').innerHTML=[[-1,'Tüm konular'],...G(per()).C.map((c,i)=>[i,c[0]]),...(hasOwn?[[99,OWN]]:[])].map(([i,l])=>`<button class="chip" data-c="${i}" aria-pressed="${cat==i}" ${i>=0?`style="--c:${cc(i)}"`:''}>${esc(l)}</button>`).join('');
+  let last='',h='';const all=qs();
+  for(const q of vis()){if(q.cat!=last){h+=`<div class="grp" style="--c:${cc(q.ci)}">${esc(q.cat)}</div>`;last=q.cat}
+    const on=AQ.has(ak(pid,q.id));
+    h+=`<button class="it" data-q="${esc(q.id)}" style="--c:${cc(q.ci)}"><span class="n">${all.indexOf(q)+1}</span><span class="t">${esc(q.t)}</span><span class="dot ${on?'on':''}" aria-label="${on?'cevaplandı':'cevapsız'}">${on?'✓':''}</span></button>`}
+  $('list').innerHTML=h||'<p class="empty">Soru bulunamadı.</p>';
+}
+$('st').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fil=b.dataset.f;list()}});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=+b.dataset.c;list()}});
+$('q').addEventListener('input',e=>{term=e.target.value.trim().toLocaleLowerCase('tr');list()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
+$('nxo').addEventListener('click',()=>{const q=qs().find(q=>!AQ.has(ak(pid,q.id)));if(q)openQ(q.id);else{$('nxo').textContent='Hepsi cevaplandı ✓';setTimeout(()=>$('nxo').textContent='Sıradaki boş soru',1800)}});
+$('addq').addEventListener('click',()=>{$('fQ').reset();$('dQ').classList.add('on');$('nQ').focus()});
+$('fQ').addEventListener('submit',async e=>{e.preventDefault();const p=per();(p.extra=p.extra||[]).push({id:'c'+Date.now(),t:$('nQ').value.trim()});await saveP(p);$('dQ').classList.remove('on');cat=99;fil='hepsi';head();list()});
+
+/* ---- Profil ---- */
+function prof(){const p=per();$('fn').value=p.name||'';$('fsn').value=p.sur||'';$('fg').value=p.grp||'buyuk';$('fs').textContent='';sure($('fdel'),0)}
+$('vp').addEventListener('submit',async e=>{e.preventDefault();const p=per();
+  Object.assign(p,{name:$('fn').value.trim()||p.name,sur:$('fsn').value.trim(),grp:$('fg').value});cat=-1;
+  await saveP(p);head();$('fs').textContent='✓ Kaydedildi'});
+function sure(b,on,txt){if(!b.dataset.t)b.dataset.t=b.textContent;if(on){b.dataset.s=1;b.textContent=txt}else{delete b.dataset.s;b.textContent=b.dataset.t}}
+$('fdel').addEventListener('click',async()=>{const b=$('fdel');if(!b.dataset.s){sure(b,1,'Emin misin? Tüm ses kayıtları da silinir – tekrar dokun');return}
+  const me=pid;b.textContent='Siliniyor …';
+  for(const k of [...A])if(k.startsWith(me+':'))await dropAudio(ridOf(k));
+  await ref('recs/'+me).remove();await ref('persons/'+me).remove();P.delete(me);home()});
+
+/* ---- Soru sayfası ---- */
+const au=$('au');let AC=null;
+const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC};
+function state(s){$('sRec').hidden=s!='sRec';$('sEdit').hidden=s!='sEdit';$('sNone').hidden=s!='sNone';$('sHas').hidden=s!='sNone'||!recs.length;$('tts').style.display=s=='sNone'?'':'none'}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let recs=[],act=null,editKey=null;
+async function openQ(id,key,auto){
+  stopAll();cur=qs().find(q=>q.id==id);if(!cur)return;const all=qs();
+  $('meta').textContent=($('home').hidden?'':full(per())+' · ')+`${cur.cat} · ${all.indexOf(cur)+1} / ${all.length}`;$('qt').textContent=cur.t;
+  $('m4').textContent='';$('m1').textContent='Soruyu oku, sonra rahatça cevapla. Kaydı duraklatıp devam ettirebilirsin.';editKey=null;
+  await loadRecs();state('sNone');$('rnx').hidden=!rpool;
+  if(key){const i=recs.findIndex(r=>r.k==key);if(i>=0){setTimeout(()=>row(i)&&row(i).scrollIntoView({block:'center',behavior:'smooth'}),350);if(auto&&!recs[i].lock){try{await ensure(recs[i]);useRec(i);await toStart();au.play().catch(()=>{})}catch(e){}}}}
+  $('ov').classList.add('on');$('sh').classList.add('on');$('sh').scrollTop=0;
+}
+function closeQ(){rpool=null;stopAll();if(rec)cancelRec();$('ov').classList.remove('on');$('sh').classList.remove('on');if(!$('home').hidden){home();return}head();ptab==3?RL.p.render():list()}
+$('cl').addEventListener('click',closeQ);$('ov').addEventListener('click',closeQ);
+function step(d){const all=qs(),i=all.indexOf(cur);openQ(all[(i+d+all.length)%all.length].id)}
+$('rnx').addEventListener('click',()=>{if(rpool)playRandom(rpool.pool,rpool.msgEl)});
+$('pv').addEventListener('click',()=>{rpool=null;step(-1)});$('nx').addEventListener('click',()=>{rpool=null;step(1)});
+document.addEventListener('keydown',e=>{if(!$('sh').classList.contains('on')||rec)return;if(e.key=='Escape')closeQ()});
+
+/* Kayıtlar ve oynatıcı */
+const LOCK='<path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>',PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';let curUrl=null;
+async function loadRecs(){const base=ak(pid,cur.id)+':';const old=new Map(recs.map(r=>[r.k,r]));
+  recs=[...A].filter(k=>k.startsWith(base)).map(k=>{const m=R.get(k)||{},o=old.get(k),r={k,...m};
+      if(m.lock){r.iv=ub64(m.iv);r.wp=decW(m.wp);r.wa=ub64(m.wa)}
+      if(o&&(!!o.lock==!!m.lock)){for(const f of ['blob','enc','open','dk'])if(o[f]!=null)r[f]=o[f]}
+      return r})
+    .sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.created-b.created);
+  if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}act=null;au.removeAttribute('src');
+  $('rh').textContent=recs.length>1?recs.length+' kayıt':'Kayıt';
+  $('nh').textContent=recs.length?'Yeni kayıt ekle':'Cevabı kaydet';$('rStart').textContent=recs.length?'● Yeni kayıt':'● Kayda başla';
+  rrender()}
+function rrender(){
+  $('recs').innerHTML=recs.map((r,i)=>`<div class="rc" data-i="${i}">${recs.length>1||r.lock?`<div class="rn">${recs.length>1?'Kayıt '+(i+1):''}${r.lock?`<span class="lk">${r.open?'Şifreli · açık':'Şifreli'}</span>`:''}</div>`:''}
+    <div class="pl"><button class="pp" data-a="play" aria-label="Oynat"><svg viewBox="0 0 24 24">${r.lock&&!r.open?LOCK:PLAY}</svg></button>
+    <div class="sk"><input type="range" data-a="seek" min="0" max="1000" value="0" aria-label="Konum"><div class="tm"><span class="tc">0:00</span><span class="td">${r.dur?fmt(r.dur):''}</span></div></div></div>
+    <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?'Şifreyi kaldır':'Şifre koy'}</button><button class="btn" data-a="del">Sil</button></div></div>`).join('')}
+const row=i=>$('recs').querySelector(`.rc[data-i="${i}"]`);
+function icons(){recs.forEach((r,i)=>{const el=row(i);if(el)el.querySelector('svg').innerHTML=r.lock&&!r.open?LOCK:(i===act&&!au.paused)?PAUSE:PLAY})}
+/* Kesim kayıttan silinmez: sadece başlangıç (s) ve bitiş (e) noktası saklanır */
+const span=r=>{const s=r.s||0,e=r.e||(isFinite(au.duration)?au.duration:0);return[s,Math.max(e,s)]};
+function tick2(){if(act==null)return;const r=recs[act],el=row(act);if(!r)return;const[s,e]=span(r);
+  if(e&&au.currentTime>=e-0.02&&!au.paused){au.pause();au.currentTime=s}
+  if(!el)return;if(e>s){el.querySelector('[data-a=seek]').value=Math.max(0,au.currentTime-s)/(e-s)*1000;el.querySelector('.td').textContent=fmt(e-s)}el.querySelector('.tc').textContent=fmt(Math.max(0,au.currentTime-s))}
+au.addEventListener('timeupdate',tick2);let tiv=null;
+au.addEventListener('play',()=>{clearInterval(tiv);tiv=setInterval(tick2,60)});au.addEventListener('pause',()=>clearInterval(tiv));
+['play','pause','ended'].forEach(ev=>au.addEventListener(ev,icons));
+const meta1=()=>new Promise(r=>{if(au.readyState>0)r();else au.addEventListener('loadedmetadata',r,{once:true})});
+function useRec(i){if(act===i)return;au.pause();if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(recs[i].blob);au.src=curUrl;act=i}
+async function toStart(){const r=recs[act];await meta1();const[s,e]=span(r);if(au.currentTime<s||(e&&au.currentTime>=e-0.05))au.currentTime=s}
+async function ensure(r){if(r.lock?r.enc:r.blob)return;$('m4').textContent='Ses yükleniyor …';
+  try{const a=await getAudio(ridOf(r.k));if(r.lock)r.enc=a.bytes;else r.blob=new Blob([a.bytes],{type:r.type||a.type||'audio/mp4'});$('m4').textContent=''}
+  catch(e){$('m4').textContent='Ses yüklenemedi: '+e.message;throw e}}
+$('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.rc').dataset.i,a=b.dataset.a;
+  if(a!='play'||!(act===i&&!au.paused))au.pause();
+  if(a=='play'&&!(act===i&&!au.paused))unlock();
+  const r=recs[i];
+  try{if(['play','cut','del'].includes(a)&&!await need(i))return;if(a=='play'||a=='cut')await ensure(r)}catch(e){return}
+  if(a=='lock'){try{await toggleLock(i)}catch(e){$('m4').textContent='Olmadı: '+(e.message||e)}return}
+  if(a=='play'){if(speaking){shush();return}if(act===i&&!au.paused){au.pause();return}useRec(i);await toStart();
+    if($('auto').checked&&voice&&au.currentTime-(r.s||0)<.2){await speak(cur.t);if(!$('sh').classList.contains('on')||act!==i)return;await new Promise(r=>setTimeout(r,400))}
+    au.play().catch(()=>{})}
+  if(a=='cut'){au.pause();editKey=r.k;edit(r.blob,r.s,r.e)}
+  if(a=='del'){if(!b.dataset.s){sure(b,1,'Emin misin?');return}au.pause();b.textContent='Siliniyor …';
+    await ref(pathOf(r.k)).remove();await dropAudio(ridOf(r.k));A.delete(r.k);M.delete(r.k);R.delete(r.k);reidx();head();await loadRecs();state('sNone');$('m4').textContent='Kayıt silindi'}});
+$('recs').addEventListener('input',async e=>{if(e.target.dataset.a!='seek')return;const i=+e.target.closest('.rc').dataset.i,r=recs[i];
+  try{await need(i)&&await ensure(r)}catch(x){return}if(!(r.blob))return;useRec(i);await meta1();const[s,en]=span(r);au.currentTime=s+e.target.value/1000*(en-s)});
+$('recs').addEventListener('change',async e=>{if(e.target.dataset.a!='date')return;const r=recs[+e.target.closest('.rc').dataset.i];r.date=e.target.value;
+  await persist(r);$('m4').textContent='✓ Tarih kaydedildi'});
+
+/* ---- Şifre sistemi ----
+   Her şifreli kaydın rastgele bir veri anahtarı var. Bu anahtar iki kez saklanır:
+   1) kilitleyen kişinin şifresiyle, 2) yöneticinin açık anahtarıyla (RSA).
+   Yöneticinin gizli anahtarı yönetici şifresiyle ve kurtarma koduyla şifreli durur. */
+let ADM=null,admPriv=null;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function askPw(t,p,confirm,err,plain){return new Promise(res=>{$('wT').textContent=t;$('wP').textContent=p;$('w1').value='';$('w2').value='';$('w2').hidden=!confirm;$('w2').required=!!confirm;$('wE').textContent=err||'';
+  $('w1').type=plain?'text':'password';$('w1').placeholder=plain?'Kurtarma kodu':'Şifre';$('w1').autocapitalize=plain?'characters':'off';
+  $('dW').classList.add('on');setTimeout(()=>$('w1').focus(),50);
+  const done=v=>{$('dW').classList.remove('on');$('fW').onsubmit=null;$('wC').onclick=null;res(v)};
+  $('wC').onclick=()=>done(null);
+  $('fW').onsubmit=e=>{e.preventDefault();const a=$('w1').value;if(confirm){if(a.length<4){$('wE').textContent='En az 4 karakter olmalı.';return}if(a!==$('w2').value){$('wE').textContent='Şifreler aynı değil.';return}}done(a)}})}
+async function keyOf(pw,salt){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function wrapB(bytes,pw){const salt=rnd(16),iv=rnd(12);return {salt,iv,enc:await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(pw,salt),bytes)}}
+async function unwrapB(w,pw){return crypto.subtle.decrypt({name:'AES-GCM',iv:w.iv},await keyOf(pw,w.salt),w.enc)}
+const RSA={name:'RSA-OAEP',hash:'SHA-256'};
+const normCode=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=rnd(16);let s='';for(let i=0;i<16;i++)s+=A[b[i]%32];return s.match(/.{4}/g).join('-')}
+async function aesWith(dk,use){return crypto.subtle.importKey('raw',dk,'AES-GCM',false,[use])}
+async function lockNew(blob,pw){const dk=rnd(32),iv=rnd(12);
+  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesWith(dk,'encrypt'),await blob.arrayBuffer());
+  const pub=await crypto.subtle.importKey('spki',ADM.pub,RSA,false,['encrypt']);
+  return {v:2,enc,iv,type:blob.type||'audio/mp4',wp:await wrapB(dk,pw),wa:await crypto.subtle.encrypt(RSA,pub,dk),dk}}
+async function openWith(r,dk){r.dk=new Uint8Array(dk);const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},await aesWith(r.dk,'decrypt'),r.enc);r.blob=new Blob([d],{type:r.type});r.open=true}
+async function persist(r,audio){
+  const m={date:r.date||'',created:r.created||Date.now(),type:r.type||'audio/mp4',s:r.s||0};if(r.e)m.e=r.e;if(r.dur)m.dur=r.dur;
+  if(r.lock){if(!r.wp){Object.assign(r,await lockNew(r.blob,r.pw));audio=true}Object.assign(m,{lock:1,v:2,iv:b64(r.iv),wp:encW(r.wp),wa:b64(r.wa)})}
+  if(audio){const by=r.lock?r.enc:await r.blob.arrayBuffer();r.size=by.byteLength;await putAudio(ridOf(r.k),by,m.type)}
+  if(r.size)m.size=r.size;else if(R.get(r.k)&&R.get(r.k).size)m.size=R.get(r.k).size;
+  await ref(pathOf(r.k)).set(m);R.set(r.k,m);A.add(r.k);M.set(r.k,{date:m.date,created:m.created,lock:!!m.lock});reidx()}
+async function admUnlock(pw,code){const w=code?ADM.wr:ADM.wp;const pk=await unwrapB(w,code?normCode(pw):pw);return crypto.subtle.importKey('pkcs8',pk,RSA,true,['decrypt'])}
+async function need(i){const r=recs[i];if(!r.lock||r.open)return true;await ensure(r);
+  if(admPriv&&r.wa){try{await openWith(r,await crypto.subtle.decrypt(RSA,admPriv,r.wa));rrender();return true}catch(e){}}
+  let err='';
+  while(true){const pw=await askPw('Şifreli kayıt','Bu kaydı açmak için şifreyi gir. Yönetici şifresi de olur.',false,err);if(pw==null)return false;
+    try{await openWith(r,await unwrapB(r.wp,pw));rrender();return true}catch(e){}
+    if(ADM&&r.wa){try{const pk=await admUnlock(pw);await openWith(r,await crypto.subtle.decrypt(RSA,pk,r.wa));rrender();return true}catch(e){}}
+    err='Şifre yanlış. Tekrar dene.'}}
+async function toggleLock(i){const r=recs[i];
+  if(r.lock){if(!await need(i))return;$('m4').textContent='Kaydediliyor …';r.lock=0;for(const f of ['enc','salt','iv','pw','wp','wa','dk','v'])delete r[f];r.open=false;await persist(r,true);rrender();$('m4').textContent='Şifre kaldırıldı';return}
+  if(!window.crypto||!crypto.subtle){$('m4').textContent='Bu tarayıcı şifrelemeyi desteklemiyor.';return}
+  if(!ADM){$('m4').textContent='Kayıt kilitlemek için önce ana sayfanın altından bir yönetici şifresi belirlenmeli.';return}
+  try{await ensure(r)}catch(e){return}
+  const pw=await askPw('Şifre koy','Bu kaydı sadece şifreyi bilen dinleyebilir. Şifre unutulursa yönetici açabilir.',true);if(pw==null)return;
+  $('m4').textContent='Şifreleniyor …';Object.assign(r,await lockNew(r.blob,pw),{lock:1,open:false});await persist(r,true);r.blob=null;delete r.dk;if(act===i){au.pause();au.removeAttribute('src');act=null}
+  rrender();$('m4').textContent='✓ Kayıt şifrelendi'}
+
+/* ---- Yönetici ---- */
+function showCode(code){return new Promise(res=>{$('rcC').textContent=code;$('rcOk').checked=false;$('rcGo').disabled=true;$('rcM').textContent='';$('dR').classList.add('on');
+  $('rcOk').onchange=()=>$('rcGo').disabled=!$('rcOk').checked;
+  $('rcCp').onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>$('rcM').textContent='Kopyalandı',()=>$('rcM').textContent='Kopyalanamadı – elle yaz')}catch(e){$('rcM').textContent='Kopyalanamadı – elle yaz'}};
+  $('rcGo').onclick=()=>{$('dR').classList.remove('on');res()}})}
+async function saveAdm(){await ref('admin').set({pub:b64(ADM.pub),wp:encW(ADM.wp),wr:encW(ADM.wr),created:ADM.created||Date.now()})}
+async function admSetup(){
+  const pw=await askPw('Yönetici şifresi belirle','Bu şifreyle bütün şifreli kayıtları açabilirsin. Aileden biri şifresini unutursa kurtarırsın.',true);if(pw==null)return;
+  $('amsg').textContent='Anahtar oluşturuluyor …';
+  const kp=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+  const pub=await crypto.subtle.exportKey('spki',kp.publicKey),pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey),code=newCode();
+  ADM={pub,wp:await wrapB(pk,pw),wr:await wrapB(pk,normCode(code)),created:Date.now()};await saveAdm();admPriv=kp.privateKey;
+  $('amsg').textContent='';await showCode(code);admRender()}
+async function admLogin(){let err='';while(true){const pw=await askPw('Yönetici girişi','Yönetici şifreni gir.',false,err);if(pw==null)return;
+  try{admPriv=await admUnlock(pw);admRender();return}catch(e){err='Şifre yanlış.'}}}
+async function admForgot(){let err='';while(true){const c=await askPw('Kurtarma kodu','Kâğıda yazdığın kurtarma kodunu gir (ör. K7MQ-42TX-…).',false,err,true);if(c==null)return;
+  try{admPriv=await admUnlock(c,true);break}catch(e){err='Kod yanlış.'}}
+  const pw=await askPw('Yeni yönetici şifresi','Kod doğru. Şimdi yeni bir yönetici şifresi belirle.',true);if(pw==null){admRender();return}
+  ADM.wp=await wrapB(await crypto.subtle.exportKey('pkcs8',admPriv),pw);await saveAdm();admRender();$('amsg').textContent='✓ Yeni yönetici şifresi kaydedildi'}
+async function admChange(){const pw=await askPw('Yönetici şifresini değiştir','Yeni yönetici şifresini yaz.',true);if(pw==null)return;
+  ADM.wp=await wrapB(await crypto.subtle.exportKey('pkcs8',admPriv),pw);await saveAdm();$('amsg').textContent='✓ Yönetici şifresi değişti'}
+async function admNewCode(){const code=newCode();ADM.wr=await wrapB(await crypto.subtle.exportKey('pkcs8',admPriv),normCode(code));await saveAdm();await showCode(code);$('amsg').textContent='✓ Yeni kurtarma kodu geçerli, eskisi artık çalışmaz'}
+function admRender(){const B=(id,t,c)=>`<button class="btn ${c||''}" data-ad="${id}">${t}</button>`;
+  if(!ADM){$('ast').textContent='Kayıtlara şifre koyabilmek için önce bir yönetici şifresi belirle. Biri şifresini unutursa kaydı yönetici açabilir.';$('abtn').innerHTML=B('setup','Yönetici şifresi belirle','pri')}
+  else if(!admPriv){$('ast').textContent='Yönetici şifresi belirlendi. Giriş yapınca bütün şifreli kayıtlar senin için açılır.';$('abtn').innerHTML=B('login','Yönetici girişi','pri')+B('forgot','Şifremi unuttum')}
+  else{$('ast').textContent='Yönetici modu açık – şifreli kayıtları şifre sormadan açabilirsin.';$('abtn').innerHTML=B('logout','Yönetici modundan çık','pri')+B('change','Şifreyi değiştir')+B('code','Yeni kurtarma kodu')}
+  const u=fauth&&fauth.currentUser;let used=0;R.forEach(m=>used+=(m.size||0)*1.34);
+  $('acct').innerHTML=u?`Kullanılan alan: ${(used/1048576).toFixed(used>1048576*10?0:1)} MB / 1024 MB · <button class="lnk2" data-ad="signout">Uygulamayı kilitle</button>`:''}
+$('acct').addEventListener('click',e=>{if(e.target.closest('[data-ad=signout]')){admPriv=null;fauth.signOut()}});
+$('abtn').addEventListener('click',async e=>{const b=e.target.closest('[data-ad]');if(!b)return;$('amsg').textContent='';const a=b.dataset.ad;
+  if(a=='signout'){admPriv=null;fauth.signOut();return}
+  const F={setup:admSetup,login:admLogin,forgot:admForgot,change:admChange,code:admNewCode}[a];
+  if(a=='logout'){admPriv=null;admRender();return}
+  try{await F()}catch(err){$('amsg').textContent=/permission/i.test(err.message||'')?'Bunu sadece yönetici hesabı yapabilir.':'Hata: '+err.message;if(a=='setup'){ADM=null;admPriv=null}admRender()}});
+
+/* Kayıt: başlat / duraklat / devam / bitir */
+let rec=null,stream=null,chunks=[],tAcc=0,tStart=0,tick=null;
+async function startRec(){
+  stopAll();ac();editKey=null;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){state('sNone');$('m1').textContent='Mikrofona erişilemedi. Tarayıcı izinlerini kontrol et ya da ses dosyası yükle.';return}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:48000}:{audioBitsPerSecond:48000});chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.start(1000);tAcc=0;tStart=Date.now();state('sRec');$('rPause').textContent='⏸ Duraklat';$('rd').classList.remove('p');
+  tick=setInterval(()=>$('rt').textContent=fmt((tAcc+(rec&&rec.state=='recording'?Date.now()-tStart:0))/1000),250);
+}
+$('rStart').addEventListener('click',startRec);
+$('rPause').addEventListener('click',()=>{if(!rec)return;
+  if(rec.state=='recording'){rec.pause();tAcc+=Date.now()-tStart;$('rPause').textContent='▶ Devam et';$('rd').classList.add('p')}
+  else{rec.resume();tStart=Date.now();$('rPause').textContent='⏸ Duraklat';$('rd').classList.remove('p')}});
+function endRec(){clearInterval(tick);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+$('rStop').addEventListener('click',()=>{if(!rec)return;const r=rec;r.onstop=()=>{const b=new Blob(chunks,{type:r.mimeType||'audio/mp4'});rec=null;endRec();edit(b)};r.stop()});
+function cancelRec(){if(rec){rec.onstop=null;try{rec.stop()}catch(e){}rec=null}endRec()}
+$('rCancel').addEventListener('click',()=>{cancelRec();openQ(cur.id)});
+$('fi').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){ac();editKey=null;edit(f)}});
+
+/* Kesme editörü */
+let ed=null,src=null,raf=0;
+async function edit(blob,s0,e0){
+  state('sEdit');$('m3').textContent='Ses hazırlanıyor …';
+  try{const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));
+    ed={buf,s:Math.min(s0||0,buf.duration),e:Math.min(e0||buf.duration,buf.duration),blob};drawWave();place();$('m3').textContent='Kolları sürükle: soldaki başı, sağdaki sonu belirler.'}
+  catch(err){$('m3').textContent='Bu ses dosyası düzenlenemedi. Yine de kaydetmek için „Kaydet“e dokun.';ed={buf:null,blob}}
+}
+function drawWave(){const cv=$('cv'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;
+  const g=cv.getContext('2d'),d=ed.buf.getChannelData(0),W=cv.width,H=cv.height,step=Math.max(1,Math.floor(d.length/W));
+  const col=getComputedStyle(document.body).getPropertyValue('--plum').trim()||'#5e2a58';g.fillStyle=col;
+  let mx=0;const pk=[];for(let x=0;x<W;x+=2*dpr){let m=0;const o=Math.floor(x/W*d.length);for(let i=0;i<step*2*dpr&&o+i<d.length;i+=4){const v=Math.abs(d[o+i]);if(v>m)m=v}pk.push(m);if(m>mx)mx=m}
+  pk.forEach((m,i)=>{const h=Math.max(2*dpr,m/(mx||1)*H*.86);g.fillRect(i*2*dpr,(H-h)/2,1.2*dpr,h)})}
+function place(){if(!ed.buf)return;const D=ed.buf.duration;$('h1').style.left=ed.s/D*100+'%';$('h2').style.left=ed.e/D*100+'%';
+  $('wv').style.background=`linear-gradient(90deg,var(--line) ${ed.s/D*100}%,var(--card) ${ed.s/D*100}% ${ed.e/D*100}%,var(--line) ${ed.e/D*100}%)`;
+  $('es').textContent='Baş '+fmt(ed.s);$('ee').textContent='Son '+fmt(ed.e);$('el').textContent='Süre '+fmt(ed.e-ed.s)}
+let drag=null;
+$('wv').addEventListener('pointerdown',e=>{if(!ed||!ed.buf)return;stopEd();const r=$('wv').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*ed.buf.duration;
+  drag=Math.abs(t-ed.s)<=Math.abs(t-ed.e)?'s':'e';$('wv').setPointerCapture(e.pointerId);move(e)});
+$('wv').addEventListener('pointermove',e=>{if(drag)move(e)});
+$('wv').addEventListener('pointerup',()=>drag=null);$('wv').addEventListener('pointercancel',()=>drag=null);
+function move(e){const r=$('wv').getBoundingClientRect(),D=ed.buf.duration,t=Math.min(D,Math.max(0,(e.clientX-r.left)/r.width*D));
+  if(drag=='s')ed.s=Math.min(t,ed.e-.3);else ed.e=Math.max(t,ed.s+.3);ed.s=Math.max(0,ed.s);ed.e=Math.min(D,ed.e);place()}
+document.querySelector('.fine').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!ed||!ed.buf)return;stopEd();const D=ed.buf.duration,d=k[1]=='+'?.5:-.5;
+  if(k[0]=='s')ed.s=Math.min(Math.max(0,ed.s+d),ed.e-.3);else ed.e=Math.max(Math.min(D,ed.e+d),ed.s+.3);place()});
+function stopEd(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}cancelAnimationFrame(raf);$('phd').hidden=true;$('ePlay').textContent='▶ Dinle'}
+$('ePlay').addEventListener('click',()=>{if(!ed||!ed.buf)return;if(src){stopEd();return}
+  const c=ac();src=c.createBufferSource();src.buffer=ed.buf;src.connect(c.destination);const t0=c.currentTime;src.start(0,ed.s,ed.e-ed.s);src.onended=stopEd;
+  $('ePlay').textContent='■ Durdur';$('phd').hidden=false;const D=ed.buf.duration;
+  const f=()=>{const p=ed.s+(c.currentTime-t0);$('phd').style.left=Math.min(p,ed.e)/D*100+'%';raf=requestAnimationFrame(f)};f()});
+$('eCancel').addEventListener('click',()=>{stopEd();editKey=null;openQ(cur.id)});
+$('eSave').addEventListener('click',async()=>{stopEd();$('eSave').disabled=true;$('m3').textContent='Kaydediliyor …';
+  try{const old=editKey&&recs.find(r=>r.k==editKey);
+    const S=ed.buf&&ed.s>0.05?ed.s:0,E=ed.buf&&ed.e<ed.buf.duration-0.05?ed.e:null,D=ed.buf?(E||ed.buf.duration)-S:null;
+    if(old){old.s=S;old.e=E;old.dur=D;await persist(old)}
+    else{let out=ed.blob;if(ed.buf&&!/wav|mp4|m4a|mpeg|mp3|aac|webm|ogg|x-caf/.test(out.type||''))out=await trim(ed.buf,0,ed.buf.duration);
+      $('m3').textContent='Buluta yükleniyor …';
+      await persist({k:ak(pid,cur.id)+':r'+Date.now(),blob:out,type:out.type||'audio/mp4',s:S,e:E,dur:D,date:today(),created:Date.now()},true)}
+    editKey=null;head();await openQ(cur.id);$('m4').textContent=old?'✓ Kayıt güncellendi':'✓ Kayıt eklendi – tarihini aşağıdan değiştirebilirsin'}
+  catch(err){$('m3').textContent='Kaydedilemedi: '+(err.message||err)+' – internet bağlantını kontrol edip tekrar dene.'}
+  $('eSave').disabled=false});
+async function trim(buf,s,e){const sr=24000,len=Math.ceil((e-s)*sr);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const oc=new O(1,len,sr),b=oc.createBufferSource();b.buffer=buf;b.connect(oc.destination);b.start(0,s,e-s);
+  const r=await new Promise(res=>{oc.oncomplete=ev=>res(ev.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res)});
+  return wav(r.getChannelData(0),sr)}
+function wav(d,sr){const n=d.length,v=new DataView(new ArrayBuffer(44+n*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+  return new Blob([v],{type:'audio/wav'})}
+function stopAll(){au.pause();stopEd();shush()}
+/* ---- Türkçe sesli okuma (sadece gerçek Türkçe sesler) ---- */
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SS=window.speechSynthesis;let trv=[],voice=null,speaking=false;
+function rank(v){let s=0;if(/enhanced|premium|natural|neural|gelişmiş|online/i.test(v.name))s+=4;if(/google|emel|ahmet|filiz|seda|tolga/i.test(v.name))s+=2;if(v.localService)s+=1;return s}
+function loadVoices(){if(!SS)return;trv=SS.getVoices().filter(v=>/^tr([-_]|$)/i.test(v.lang||'')).sort((a,b)=>rank(b)-rank(a));
+  const want=ls.get('voice','');voice=trv.find(v=>v.name==want)||trv[0]||null;
+  $('vsel').innerHTML=trv.map(v=>`<option ${v===voice?'selected':''}>${esc(v.name)}</option>`).join('');$('vsel').hidden=trv.length<2;
+  $('tts').hidden=!voice}
+try{loadVoices();if(SS){SS.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}}catch(e){}
+$('vsel').addEventListener('change',e=>{voice=trv.find(v=>v.name==e.target.value)||voice;ls.set('voice',voice&&voice.name)});
+$('auto').checked=ls.get('auto',false);$('auto').addEventListener('change',e=>ls.set('auto',e.target.checked));
+function shush(){speaking=false;try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
+function speak(t){return new Promise(res=>{if(!SS||!voice){res();return}
+  const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang||'tr-TR';u.rate=.95;u.pitch=1;
+  let ok=false;const fin=()=>{if(!ok){ok=true;speaking=false;$('sayl').textContent='Soruyu dinle';res()}};u.onend=fin;u.onerror=fin;
+  setTimeout(fin,t.length*110+3000);SS.cancel();speaking=true;$('sayl').textContent='Durdur';SS.speak(u)})}
+const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlock(){au.muted=true;if(!au.src)au.src=SIL;const p=au.play();if(p)p.then(()=>{if(au.src==SIL){au.pause();au.currentTime=0}au.muted=false}).catch(()=>{au.muted=false});else au.muted=false}
+$('say').addEventListener('click',()=>{if(speaking){shush();return}au.pause();speak(cur.t)});
+addEventListener('resize',()=>{if(ed&&ed.buf&&!$('sEdit').hidden)drawWave()});
+
+$('ver').textContent=$('ver2').textContent='Sürüm '+SURUM;
+initFB();
+}
+</script>
+</body>
+</html>
