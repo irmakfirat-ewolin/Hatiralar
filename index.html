@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hatıralar">
 <meta name="theme-color" content="#8fd3ff">
@@ -216,12 +216,14 @@ textarea.fld{min-height:110px;resize:vertical}
 </style>
   <div id="vq">
     <div class="wrap tools">
-      <div class="two"><button class="btn pri" id="nxo">Sıradaki boş soru</button><button class="btn" id="addq">+ Kendi sorun</button></div>
-      <input class="fld" id="q" type="search" placeholder="Soru ara …">
+      <button class="btn pri big" id="nxo">🎙 Sıradaki soruyu cevapla</button>
+      <p class="msg" style="margin:-4px 2px 0">Ya da aşağıdan bir soruya dokun ve cevabını kaydet.</p>
+      <input class="fld" id="q" type="search" placeholder="🔍 Soru ara …">
       <div class="chips" id="st"></div>
       <div class="chips" id="cats"></div>
     </div>
     <main class="wrap list" id="list"></main>
+    <div class="wrap" style="padding-bottom:calc(env(safe-area-inset-bottom) + 30px)"><button class="btn" id="addq" style="width:100%">+ Kendi sorunu ekle</button></div>
   </div>
 
 <style>
@@ -282,6 +284,21 @@ textarea.fld{min-height:110px;resize:vertical}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .rm{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font-size:14px;min-height:44px;text-decoration:underline}
 </style>
+<section id="vaultv" hidden>
+  <header class="hd vh"><div class="wrap">
+    <button class="back" id="vbk">‹ Ana sayfa (kasayı kilitle)</button>
+    <h1><span class="vlk"></span><span id="vT"></span></h1>
+    <p class="lead" id="vC"></p>
+  </div></header>
+  <div class="wrap" style="padding-top:16px"><div class="chips" id="vpp"></div></div>
+  <section class="wrap hrec" id="vrec" style="padding-top:12px">
+    <div class="chips fch"></div>
+    <div class="rng2" hidden><label>Başlangıç<input class="fld r1" type="date"></label><label>Bitiş<input class="fld r2" type="date"></label></div>
+    <p class="cnt2"></p>
+    <div class="rl"></div>
+    <button type="button" class="rm" id="kvDel" hidden>Boş kasayı sil</button>
+  </section>
+</section>
 <div class="ov" id="ov"></div>
 <section class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="qt">
   <div class="in">
@@ -321,15 +338,16 @@ textarea.fld{min-height:110px;resize:vertical}
 
     <div class="box" id="sNone">
       <h3 id="nh">Cevabı kaydet</h3>
-      <div class="two"><button class="btn red" id="rStart">● Kayda başla</button><label class="btn">Ses dosyası yükle<input type="file" id="fi" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden></label></div>
-      <p class="msg" id="m1">Soruyu oku, sonra rahatça cevapla. Kaydı duraklatıp devam ettirebilirsin.</p>
+      <button class="btn red big" id="rStart">🎙 Kaydı başlat</button>
+      <p class="msg" id="m1">Soruyu oku, düğmeye bas ve rahatça anlat. İstersen arada duraklatabilirsin.</p>
+      <label class="lnk3">veya telefondaki bir ses dosyasını yükle<input type="file" id="fi" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden></label>
     </div>
 
     <div class="box" id="sRec" hidden>
-      <h3>Kayıt</h3>
+      <h3>Kayıt yapılıyor …</h3>
       <div class="clock"><span class="rd" id="rd"></span><span id="rt">0:00</span></div>
-      <div class="two"><button class="btn" id="rPause">⏸ Duraklat</button><button class="btn pri" id="rStop">■ Bitir</button></div>
-      <button class="rm" id="rCancel">Kaydı iptal et</button>
+      <div class="two"><button class="btn big2" id="rPause">⏸ Duraklat</button><button class="btn pri big2" id="rStop">✓ Bitti</button></div>
+      <button class="rm" id="rCancel">İptal et</button>
     </div>
 
 <style>
@@ -344,17 +362,25 @@ textarea.fld{min-height:110px;resize:vertical}
 .fine .btn{min-height:44px;font-size:13px;padding:6px;font-weight:500}
 </style>
     <div class="box" id="sEdit" hidden>
-      <h3>Baştan ve sondan kes</h3>
+      <h3 id="eh">Kayıt hazır</h3>
+      <p class="msg" id="eHint" style="margin:0 0 10px">Önce dinle. Beğendiysen „Kaydet“e bas.</p>
+      <div class="acts2"><button class="btn big2" id="ePlay">▶ Dinle</button><button class="btn pri big2" id="eSave">✓ Kaydet</button></div>
+      <button class="btn ghost" id="eTrimT">✂ Başını veya sonunu kesmek istiyorum</button>
+      <div id="trim" hidden>
       <div class="wv" id="wv"><canvas id="cv"></canvas><div class="hdl" id="h1"></div><div class="hdl" id="h2"></div><div class="ph2" id="phd" hidden></div></div>
-      <div class="rngs"><span id="es">Baş 0:00</span><span id="el">Süre 0:00</span><span id="ee">Son 0:00</span></div>
-      <div class="fine"><button class="btn" data-k="s-">Baş −½ sn</button><button class="btn" data-k="s+">Baş +½ sn</button><button class="btn" data-k="e-">Son −½ sn</button><button class="btn" data-k="e+">Son +½ sn</button></div>
-      <div class="acts"><button class="btn" id="ePlay">▶ Dinle</button><button class="btn" id="eCancel">Vazgeç</button><button class="btn pri" id="eSave">Kaydet</button></div>
-      <p class="msg" id="m3">Kolları sürükle: soldaki başı, sağdaki sonu belirler.</p>
+      <div class="rngs"><span id="es">Başlangıç 0:00</span><span id="el">Süre 0:00</span><span id="ee">Bitiş 0:00</span></div>
+      <div class="fine">
+        <div class="frow"><span>Başlangıç</span><button class="btn" data-k="s-">◀ Yarım saniye geri</button><button class="btn" data-k="s+">Yarım saniye ileri ▶</button></div>
+        <div class="frow"><span>Bitiş</span><button class="btn" data-k="e-">◀ Yarım saniye geri</button><button class="btn" data-k="e+">Yarım saniye ileri ▶</button></div>
+      </div>
+      <p class="msg" id="m3">Pembe kolları parmağınla sürükle: soldaki kaydın başlangıcı, sağdaki bitişi.</p>
+      </div>
+      <button class="rm" id="eCancel">Vazgeç, kaydetme</button>
     </div>
 
 
     <button class="btn pri" id="rnx" hidden style="width:100%;margin-top:16px">Başka rastgele kayıt</button>
-    <div class="nav"><button class="btn" id="pv">‹ Önceki</button><button class="btn" id="nx">Sonraki ›</button></div>
+    <div class="nav"><button class="btn" id="pv">‹ Önceki soru</button><button class="btn" id="nx">Sonraki soru ›</button></div>
   </div>
 </section>
 
@@ -409,13 +435,7 @@ textarea.fld{min-height:110px;resize:vertical}
   <div id="kS" class="kl"></div>
   <div class="two"><button type="button" class="btn" id="kSC">Vazgeç</button><button type="button" class="btn" id="kSN">+ Yeni kasa</button></div>
 </form></div>
-<div class="dlg" id="dKV"><form onsubmit="return false">
-  <h2 id="kvT"></h2>
-  <p class="msg" id="kvC" style="margin:0"></p>
-  <div id="kvL" class="kvl"></div>
-  <div class="two"><button type="button" class="btn" id="kvLock">Kilitle</button><button type="button" class="btn pri" id="kvX">Kapat</button></div>
-  <button type="button" class="rm" id="kvDel" hidden>Boş kasayı sil</button>
-</form></div>
+
 
 <audio id="au" playsinline preload="metadata"></audio>
 
@@ -486,6 +506,27 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .clock{color:#ff5d5d}
 .hdl,.hdl::after{background:#ff6b9d}
 .saved{color:var(--ok);font-weight:800}
+html{touch-action:manipulation}
+.btn.big{width:100%;min-height:64px;font-size:20px;border-radius:20px}.btn.big2{min-height:56px;font-size:17px}
+.lnk3{display:block;text-align:center;margin-top:6px;font-size:14px;color:var(--plum);text-decoration:underline;font-weight:800;cursor:pointer;padding:10px 0}
+.acts2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.btn.ghost{width:100%;margin-top:12px;font-size:14px}
+#trim{margin-top:12px}button,input,select,label{touch-action:manipulation}
+.chip{min-height:34px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--c,#4d9fff)}
+.fine{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.frow{display:grid;grid-template-columns:74px 1fr 1fr;gap:6px;align-items:center}.frow span{font:800 13px Nunito,system-ui,sans-serif}
+.frow .btn{min-height:44px;font-size:12.5px;padding:4px 6px}
+.rcb .btn{min-height:36px;font-size:12.5px;padding:4px 6px;border-radius:12px}
+.rcb input[type=date]{border:2px solid #ffc233;box-shadow:0 0 0 4px rgba(255,194,51,.28),0 0 16px rgba(255,194,51,.55);font-weight:800;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,194,51,.12),0 0 6px rgba(255,194,51,.3)}}
+.rc.lockd{box-shadow:0 0 0 3px #f5b800,0 0 22px rgba(245,184,0,.6)}
+.rc.opend{box-shadow:0 0 0 3px #2fbf71,0 0 22px rgba(47,191,113,.55)}
+.rc.lockd .lk{background:#f5b800;color:#3b2a00}.rc.opend .lk{background:#2fbf71;color:#fff}
+.lk{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 10px}.lk svg{width:14px;height:14px;fill:currentColor}
+.vh{padding-bottom:22px;background:linear-gradient(180deg,light-dark(#ffd36b,#5a4210),light-dark(#ffb86b,#6a3f1f))}
+.vh h1{display:flex;align-items:center;gap:10px}.vh .lead{font-size:16px!important;margin-top:4px}
+.vlk{width:34px;height:34px;border-radius:10px;background:#fff;display:inline-block;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z'/%3E%3C/svg%3E") center/contain no-repeat;background:var(--ink)}
 .empty{font-size:17px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -565,7 +606,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="1.7 · 04.12.2026";
+const SURUM="1.9 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -595,9 +636,10 @@ async function dropAudio(rid){await ref('audio/'+rid).remove();await cdel(rid)}
 
 function refresh(){
   if(synced<2)return;$('boot').hidden=true;
-  if(!$('home').hidden){renderHome();return}
-  if(pid&&!P.has(pid)){if($('sh').classList.contains('on'))closeQ();home();return}
-  head();if(ptab==1)list();else if(ptab==3)RL.p.render();
+  if(!$('home').hidden)renderHome();
+  else if(!$('vaultv').hidden){if(!V.has(kvId)){home();return}vRender()}
+  else{if(pid&&!P.has(pid)){if($('sh').classList.contains('on'))closeQ();home();return}
+    head();if(ptab==1)list();else if(ptab==3)RL.p.render()}
   if($('sh').classList.contains('on')&&!$('sNone').hidden&&au.paused&&!speaking&&!$('dW').classList.contains('on')&&cur)loadRecs().then(()=>state('sNone'))}
 function startSync(){stopSync();synced=0;$('boot').hidden=false;
   const on=(p,f)=>{const r=ref(p);r.on('value',f,denied);subs.push(r)};
@@ -624,17 +666,18 @@ let pid=null,fil='hepsi',cat=-1,term='',cur=null;
 const per=()=>P.get(pid);
 function qs(p){p=p||per();const h=new Set(p.hid||[]);return [...G(p).base.filter(q=>!h.has(q.id)),...(p.extra||[]).map((x,i)=>({id:x.id,cat:OWN,ci:99,t:x.t,own:1}))]}
 const ak=(p,q)=>p+':'+q;
+const pct=(n,t)=>{if(!t||!n)return '0';const v=n/t*100;return v<10?v.toFixed(1).replace('.',','):String(Math.round(v))};
 const done=(p)=>qs(P.get(p)).filter(q=>AQ.has(ak(p,q.id))).length;
 const avHTML=p=>esc(ini(p));
 const saveP=p=>{P.set(p.id,p);const{id,...v}=p;return ref('persons/'+id).set(JSON.parse(JSON.stringify(v)))};
 
 /* ---- Ana sayfa ---- */
 function home(){
-  $('home').hidden=false;$('person').hidden=true;pid=null;renderHome();window.scrollTo(0,0)}
+  $('home').hidden=false;$('person').hidden=true;$('vaultv').hidden=true;pid=null;kvId=null;VP.clear();renderHome();window.scrollTo(0,0)}
 function renderHome(){
   const ps=[...P.values()].sort((a,b)=>a.created-b.created);
   $('ppl').innerHTML=(ps.length?ps.map(p=>{const n=done(p.id),t=qs(p).length;
-    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · ${t} soru · %${t?Math.round(n/t*100):0}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
+    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · ${t} soru · %${pct(n,t)}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
     :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
     +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
   hrender();
@@ -644,25 +687,25 @@ const dtr=s=>s?s.split('-').reverse().join('.'):'';
 function qtext(p,qid){const x=(p.extra||[]).find(e=>e.id==qid);if(x)return x.t;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.t}return 'Soru'}
 const allRecs=()=>[...M].map(([k,m])=>{const[p,q]=k.split(':');return{k,p,q,d:m.date||(m.created?dstr(new Date(m.created)):''),c:m.created,lock:m.lock,vault:m.vault}}).filter(x=>P.has(x.p));
 /* Tarih filtreli kayıt listesi – ana sayfada ve kişi sayfasında aynı */
-function recList(root,scope){const st={f:'hafta'},q=c=>root.querySelector(c);
+function recList(root,pred,showName,f0,auto){const st={f:f0||'hafta'},q=c=>root.querySelector(c);
   function range(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
     if(st.f=='bugun')return[dstr(n),dstr(n)];
     if(st.f=='hafta'){const w=(n.getDay()+6)%7;return[dstr(new Date(y,m,d-w)),dstr(new Date(y,m,d-w+6))]}
     if(st.f=='ay')return[dstr(new Date(y,m,1)),dstr(new Date(y,m+1,0))];
     if(st.f=='aralik')return[q('.r1').value||'0000-01-01',q('.r2').value||'9999-12-31'];return null}
-  function render(){const sp=scope();
+  function render(){
     q('.fch').innerHTML=[['bugun','Bugün'],['hafta','Bu hafta'],['ay','Bu ay'],['tumu','Tümü'],['aralik','Tarih seç']].map(([k,l])=>`<button class="chip" data-h="${k}" aria-pressed="${st.f==k}">${l}</button>`).join('');
     q('.rng2').hidden=st.f!='aralik';const r=range();
-    const it=allRecs().filter(x=>!x.vault&&(!sp||x.p==sp)&&(!r||(x.d>=r[0]&&x.d<=r[1]))).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+    const it=allRecs().filter(x=>pred(x)&&(!r||(x.d>=r[0]&&x.d<=r[1]))).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
-    q('.rl').innerHTML=it.length?it.slice(0,150).map(x=>{const p=P.get(x.p);return `<button class="ri" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${sp?'':esc(full(p))+(x.lock?' · ':'')}${x.lock?'Şifreli':''}</span></span><span class="d">${esc(dtr(x.d))}</span></button>`}).join('')
+    q('.rl').innerHTML=it.length?it.slice(0,150).map(x=>{const p=P.get(x.p);return `<button class="ri" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button>`}).join('')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   q('.fch').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){st.f=b.dataset.h;render()}});
   q('.r1').addEventListener('change',render);q('.r2').addEventListener('change',render);
-  q('.rl').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;unlock();go(b.dataset.p);openQ(b.dataset.q,b.dataset.k)});
+  q('.rl').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;unlock();go(b.dataset.p);openQ(b.dataset.q,b.dataset.k,auto)});
   return{render}}
-const go=p=>{if($('home').hidden){if(pid!=p)openP(p,0,ptab)}else pid=p};
-const RL={h:recList($('hrec'),()=>null),p:recList($('prec'),()=>pid)};
+const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)openP(p,0,ptab)};
+const RL={h:recList($('hrec'),x=>!x.vault,true),p:recList($('prec'),x=>!x.vault&&x.p==pid,false),v:recList($('vrec'),x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)),true,'tumu',true)};
 function hrender(){RL.h.render();rpRender();kRender();admRender()}
 
 /* Rastgele dinle */
@@ -683,9 +726,9 @@ $('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
 
 /* ---- Kişi sayfası ---- */
-function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('person').hidden=false;tab(prof?2:keep||1);window.scrollTo(0,0)}
+function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:keep||1);window.scrollTo(0,0)}
 function head(){const p=per();$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
-  const n=done(pid),t=qs().length;$('cnt').textContent='%'+(t?Math.round(n/t*100):0);$('tot').textContent='tamam';
+  const n=done(pid),t=qs().length;$('cnt').textContent='%'+pct(n,t);$('tot').textContent='tamam';
   $('arc').setAttribute('stroke-dasharray',(t?n/t*106.8:0).toFixed(1)+' 107')}
 let ptab=1;function tab(n){ptab=n;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2);$('t3').setAttribute('aria-selected',n==3);$('vq').hidden=n!=1;$('vp').hidden=n!=2;$('vr').hidden=n!=3;head();n==1?list():n==2?prof():RL.p.render()}
 
@@ -706,7 +749,7 @@ $('st').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=+b.dataset.c;list()}});
 $('q').addEventListener('input',e=>{term=e.target.value.trim().toLocaleLowerCase('tr');list()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
-$('nxo').addEventListener('click',()=>{const q=qs().find(q=>!AQ.has(ak(pid,q.id)));if(q)openQ(q.id);else{$('nxo').textContent='Hepsi cevaplandı ✓';setTimeout(()=>$('nxo').textContent='Sıradaki boş soru',1800)}});
+$('nxo').addEventListener('click',()=>{const q=qs().find(q=>!AQ.has(ak(pid,q.id)));if(q)openQ(q.id);else{$('nxo').textContent='Hepsi cevaplandı ✓';setTimeout(()=>$('nxo').textContent='🎙 Sıradaki soruyu cevapla',1800)}});
 $('addq').addEventListener('click',()=>{$('fQ').reset();$('dQ').classList.add('on');$('nQ').focus()});
 $('fQ').addEventListener('submit',async e=>{e.preventDefault();const p=per();(p.extra=p.extra||[]).push({id:'c'+Date.now(),t:$('nQ').value.trim()});await saveP(p);$('dQ').classList.remove('on');cat=99;fil='hepsi';head();list()});
 
@@ -729,13 +772,13 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 let recs=[],act=null,editKey=null;
 async function openQ(id,key,auto){
   stopAll();cur=qs().find(q=>q.id==id);if(!cur)return;const all=qs();
-  $('meta').textContent=($('home').hidden?'':full(per())+' · ')+`${cur.cat} · ${all.indexOf(cur)+1} / ${all.length}`;$('qt').textContent=cur.t;
+  $('meta').textContent=($('home').hidden&&$('vaultv').hidden?'':full(per())+' · ')+`${cur.cat} · ${all.indexOf(cur)+1} / ${all.length}`;$('qt').textContent=cur.t;
   $('m4').textContent='';$('m1').textContent='Soruyu oku, sonra rahatça cevapla. Kaydı duraklatıp devam ettirebilirsin.';editKey=null;
   await loadRecs();state('sNone');$('rnx').hidden=!rpool;
   if(key){const i=recs.findIndex(r=>r.k==key);if(i>=0){setTimeout(()=>row(i)&&row(i).scrollIntoView({block:'center',behavior:'smooth'}),350);if(auto){try{if(await need(i)){await ensure(recs[i]);useRec(i);await toStart();au.play().catch(()=>{})}}catch(e){}}}}
   $('ov').classList.add('on');$('sh').classList.add('on');$('sh').scrollTop=0;
 }
-function closeQ(){rpool=null;stopAll();if(rec)cancelRec();$('ov').classList.remove('on');$('sh').classList.remove('on');if(!$('home').hidden){home();return}head();ptab==3?RL.p.render():list()}
+function closeQ(){rpool=null;stopAll();if(rec)cancelRec();$('ov').classList.remove('on');$('sh').classList.remove('on');if(!$('vaultv').hidden){vRender();return}VP.clear();recs=[];if(!$('home').hidden){home();return}head();ptab==3?RL.p.render():list()}
 $('cl').addEventListener('click',closeQ);$('ov').addEventListener('click',closeQ);
 function step(d){const all=qs(),i=all.indexOf(cur);openQ(all[(i+d+all.length)%all.length].id)}
 $('rnx').addEventListener('click',()=>{if(rpool)playRandom(rpool.pool,rpool.msgEl)});
@@ -752,13 +795,13 @@ async function loadRecs(){const base=ak(pid,cur.id)+':';const old=new Map(recs.m
     .sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.created-b.created);
   if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}act=null;au.removeAttribute('src');
   $('rh').textContent=recs.length>1?recs.length+' kayıt':'Kayıt';
-  $('nh').textContent=recs.length?'Yeni kayıt ekle':'Cevabı kaydet';$('rStart').textContent=recs.length?'● Yeni kayıt':'● Kayda başla';
+  $('nh').textContent=recs.length?'Bu soruya bir kayıt daha ekle':'Cevabı kaydet';$('rStart').textContent=recs.length?'🎙 Bir kayıt daha yap':'🎙 Kaydı başlat';
   rrender()}
 function rrender(){
-  $('recs').innerHTML=recs.map((r,i)=>`<div class="rc" data-i="${i}">${recs.length>1||r.lock?`<div class="rn">${recs.length>1?'Kayıt '+(i+1):''}${r.lock?`<span class="lk">${esc(r.v==3?((V.get(r.vault)||{}).name||'Kasa'):'Şifreli')}${r.open?' · açık':''}</span>`:''}</div>`:''}
+  $('recs').innerHTML=recs.map((r,i)=>`<div class="rc${r.lock?(r.open?' opend':' lockd'):''}" data-i="${i}">${recs.length>1||r.lock?`<div class="rn">${recs.length>1?'Kayıt '+(i+1):''}${r.lock?`<span class="lk">${r.open?'🔓':'🔒'} ${esc(r.v==3?((V.get(r.vault)||{}).name||'Kasa'):'Şifreli')}${r.open?' · açık':' · kilitli'}</span>`:''}</div>`:''}
     <div class="pl"><button class="pp" data-a="play" aria-label="Oynat"><svg viewBox="0 0 24 24">${r.lock&&!r.open?LOCK:PLAY}</svg></button>
     <div class="sk"><input type="range" data-a="seek" min="0" max="1000" value="0" aria-label="Konum"><div class="tm"><span class="tc">0:00</span><span class="td">${r.dur?fmt(r.dur):''}</span></div></div></div>
-    <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?(r.v==3?'Kasadan çıkar':'Şifreyi kaldır'):'Kasaya koy'}</button><button class="btn" data-a="del">Sil</button></div></div>`).join('')}
+    <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?(r.v==3?'🔓 Kasadan çıkar':'Şifreyi kaldır'):'🔒 Kasaya koy'}</button><button class="btn" data-a="del">🗑 Sil</button></div></div>`).join('')}
 const row=i=>$('recs').querySelector(`.rc[data-i="${i}"]`);
 function icons(){recs.forEach((r,i)=>{const el=row(i);if(el)el.querySelector('svg').innerHTML=r.lock&&!r.open?LOCK:(i===act&&!au.paused)?PAUSE:PLAY})}
 /* Kesim kayıttan silinmez: sadece başlangıç (s) ve bitiş (e) noktası saklanır */
@@ -828,8 +871,8 @@ async function need(i){const r=recs[i];if(!r.lock||r.open)return true;await ensu
   if(admPriv&&r.wa){try{await openWith(r,await crypto.subtle.decrypt(RSA,admPriv,r.wa));rrender();return true}catch(e){}}
   if(r.v==3){if(!V.has(r.vault)){$('m4').textContent='Kasa bulunamadı.';return false}
     if(!await vaultOpen(r.vault))return false;
-    if(VP.has(r.vault))await openWith(r,await crypto.subtle.decrypt(RSA,VP.get(r.vault),r.wv));
-    else await openWith(r,await crypto.subtle.decrypt(RSA,admPriv,r.wa));
+    const o=VP.get(r.vault);
+    if(o)await openWith(r,await crypto.subtle.decrypt(RSA,o.key,o.adm?r.wa:r.wv));else await openWith(r,await crypto.subtle.decrypt(RSA,admPriv,r.wa));
     rrender();return true}
   let err='';
   while(true){const pw=await askPw('Şifreli kayıt','Bu kaydı açmak için şifreyi gir.',false,err);if(pw==null)return false;
@@ -857,11 +900,11 @@ const ICL='<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2
       ICO='<svg viewBox="0 0 24 24"><path d="M17 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-4V7a3 3 0 0 1 6 0v1h2V7a5 5 0 0 0-5-5z"/></svg>';
 const vcount=id=>{let n=0;R.forEach(m=>{if(m.vault==id)n++});return n};
 const vlist=()=>[...V.values()].sort((a,b)=>(a.created||0)-(b.created||0));
-function kRender(){$('klist').innerHTML=vlist().map(v=>`<button class="kc" data-v="${esc(v.id)}"><span class="kic">${VP.has(v.id)?ICO:ICL}</span><span><b>${esc(v.name)}</b><span>${vcount(v.id)} kayıt</span></span></button>`).join('')||'<p class="msg" style="margin:0">Henüz kasa yok.</p>'}
+function kRender(){$('klist').innerHTML=vlist().map(v=>`<button class="kc" data-v="${esc(v.id)}"><span class="kic">${ICL}</span><span><b>${esc(v.name)}</b><span>${vcount(v.id)} kayıt</span></span></button>`).join('')||'<p class="msg" style="margin:0">Henüz kasa yok.</p>'}
 async function vaultOpen(vid){if(VP.has(vid)||admPriv)return true;const v=V.get(vid);let err='';
   while(true){const pw=await askPw(v.name,'Kasanın şifresini gir.',false,err);if(pw==null)return false;
-    try{const pk=await unwrapB(v.wpD,pw);VP.set(vid,await crypto.subtle.importKey('pkcs8',pk,RSA,false,['decrypt']));kRender();return true}catch(e){}
-    if(ADM){try{admPriv=await admUnlock(pw);kRender();admRender();return true}catch(e){}}
+    try{const pk=await unwrapB(v.wpD,pw);VP.set(vid,{key:await crypto.subtle.importKey('pkcs8',pk,RSA,false,['decrypt'])});return true}catch(e){}
+    if(ADM){try{VP.set(vid,{key:await admUnlock(pw),adm:true});return true}catch(e){}}
     err='Şifre yanlış. Tekrar dene.'}}
 function newVault(){return new Promise(res=>{$('fKN').reset();$('kE').textContent='';$('dKN').classList.add('on');setTimeout(()=>$('kN').focus(),50);
   const done=v=>{$('dKN').classList.remove('on');$('fKN').onsubmit=null;res(v)};$('kNC').onclick=()=>done(null);
@@ -872,31 +915,32 @@ function newVault(){return new Promise(res=>{$('fKN').reset();$('kE').textConten
     try{const kp=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
       const pub=await crypto.subtle.exportKey('spki',kp.publicKey),pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey),id='v'+Date.now();
       await ref('vaults/'+id).set({name:n,created:Date.now(),pub:b64(pub),wp:encW(await wrapB(pk,p))});
-      V.set(id,{id,name:n,created:Date.now(),pubB:new Uint8Array(pub)});VP.set(id,kp.privateKey);$('kGo').disabled=false;kRender();done(id)}
+      V.set(id,{id,name:n,created:Date.now(),pubB:new Uint8Array(pub)});$('kGo').disabled=false;kRender();done(id)}
     catch(err){$('kGo').disabled=false;$('kE').textContent='Olmadı: '+(err.message||err)}}})}
 function pickVault(){return new Promise(res=>{
   $('kS').innerHTML=vlist().map(v=>`<button type="button" class="kc" data-v="${esc(v.id)}"><span class="kic">${ICL}</span><span><b>${esc(v.name)}</b><span>${vcount(v.id)} kayıt</span></span></button>`).join('')||'<p class="msg" style="margin:0">Henüz kasa yok. Yeni bir kasa aç.</p>';
   $('dKS').classList.add('on');const done=v=>{$('dKS').classList.remove('on');$('kS').onclick=$('kSC').onclick=$('kSN').onclick=null;res(v)};
   $('kS').onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(b.dataset.v)};$('kSC').onclick=()=>done(null);
   $('kSN').onclick=async()=>{$('dKS').classList.remove('on');const id=await newVault();done(id)}})}
-let kvId=null;
-async function vaultShow(vid){$('kmsg').textContent='';if(!await vaultOpen(vid))return;kvId=vid;const v=V.get(vid);
-  const it=allRecs().filter(x=>x.vault==vid).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
-  $('kvT').textContent=v.name;$('kvC').textContent=it.length?it.length+' kayıt':'Bu kasa henüz boş. Bir kaydın altındaki „Kasaya koy“ ile kayıt ekleyebilirsin.';
-  $('kvL').innerHTML=it.map(x=>{const p=P.get(x.p);return `<button type="button" class="ri" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${esc(full(p))}</span></span><span class="d">${esc(dtr(x.d))}</span></button>`}).join('');
-  $('kvDel').hidden=!!it.length;sure($('kvDel'),0);$('dKV').classList.add('on')}
+let kvId=null;const vsel=new Set();
+async function vaultShow(vid){$('kmsg').textContent='';if(!await vaultOpen(vid))return;kvId=vid;vsel.clear();
+  $('home').hidden=true;$('person').hidden=true;$('vaultv').hidden=false;vRender();window.scrollTo(0,0)}
+function vRender(){const v=V.get(kvId);if(!v)return;const n=vcount(kvId);
+  $('vT').textContent=v.name;$('vC').textContent=n?n+' kayıt':'Bu kasa henüz boş. Bir kaydın altındaki „Kasaya koy“ ile kayıt ekleyebilirsin.';
+  const ps=[...new Set(allRecs().filter(x=>x.vault==kvId).map(x=>x.p))].map(id=>P.get(id)).filter(Boolean);
+  $('vpp').innerHTML=ps.length>1?`<button class="chip" data-r="" aria-pressed="${!vsel.size}">Herkes</button>`+ps.map(p=>`<button class="chip" data-r="${esc(p.id)}" aria-pressed="${vsel.has(p.id)}" style="--c:${pcol(p)}">${esc(full(p))}</button>`).join(''):'';
+  RL.v.render();$('kvDel').hidden=!!n;sure($('kvDel'),0)}
+$('vpp').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;if(!k)vsel.clear();else vsel.has(k)?vsel.delete(k):vsel.add(k);vRender()});
+$('vbk').addEventListener('click',home);
 $('klist').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)vaultShow(b.dataset.v)});
 $('knew').addEventListener('click',async()=>{$('kmsg').textContent='';if(!ADM){$('kmsg').textContent='Kasalar henüz kullanılamıyor: önce yönetici ayarı yapılmalı.';return}const id=await newVault();if(id)$('kmsg').textContent=`✓ „${V.get(id).name}“ açıldı`});
-$('kvL').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('dKV').classList.remove('on');unlock();go(b.dataset.p);openQ(b.dataset.q,b.dataset.k,true)});
-$('kvX').addEventListener('click',()=>$('dKV').classList.remove('on'));
-$('kvLock').addEventListener('click',()=>{VP.delete(kvId);$('dKV').classList.remove('on');kRender()});
-$('kvDel').addEventListener('click',async()=>{const b=$('kvDel');if(!b.dataset.s){sure(b,1,'Kasa silinsin mi? Tekrar dokun');return}await ref('vaults/'+kvId).remove();V.delete(kvId);VP.delete(kvId);$('dKV').classList.remove('on');kRender()});
+$('kvDel').addEventListener('click',async()=>{const b=$('kvDel');if(!b.dataset.s){sure(b,1,'Kasa silinsin mi? Tekrar dokun');return}await ref('vaults/'+kvId).remove();V.delete(kvId);home()});
 async function vaultReset(vid){const v=V.get(vid);const pw=await askPw(`„${v.name}“ için yeni şifre`,'Kasanın yeni şifresini belirle.',true);if(pw==null)return;
   $('amsg').textContent='Şifre değiştiriliyor …';
   const kp=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
   const pub=await crypto.subtle.exportKey('spki',kp.publicKey),pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey);
   for(const[k,m]of R)if(m.vault==vid){const dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));await ref(pathOf(k)+'/wv').set(b64(await crypto.subtle.encrypt(RSA,kp.publicKey,dk)))}
-  await ref('vaults/'+vid).update({pub:b64(pub),wp:encW(await wrapB(pk,pw))});VP.set(vid,kp.privateKey);$('amsg').textContent=`✓ „${v.name}“ kasasının şifresi değişti`}
+  await ref('vaults/'+vid).update({pub:b64(pub),wp:encW(await wrapB(pk,pw))});VP.delete(vid);$('amsg').textContent=`✓ „${v.name}“ kasasının şifresi değişti`}
 
 /* ---- Yönetici ---- */
 function showCode(code){return new Promise(res=>{$('rcC').textContent=code;$('rcOk').checked=false;$('rcGo').disabled=true;$('rcM').textContent='';$('dR').classList.add('on');
@@ -958,9 +1002,9 @@ $('fi').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='
 /* Kesme editörü */
 let ed=null,src=null,raf=0;
 async function edit(blob,s0,e0){
-  state('sEdit');$('m3').textContent='Ses hazırlanıyor …';
+  state('sEdit');const old=!!editKey;$('trim').hidden=!old;$('eTrimT').hidden=old;$('eh').textContent=old?'Kaydın başını ve sonunu kes':'Kayıt hazır';$('eHint').textContent=old?'Kesip dinle, sonra „Kaydet“e bas.':'Önce dinle. Beğendiysen „Kaydet“e bas.';$('m3').textContent='Ses hazırlanıyor …';
   try{const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));
-    ed={buf,s:Math.min(s0||0,buf.duration),e:Math.min(e0||buf.duration,buf.duration),blob};drawWave();place();$('m3').textContent='Kolları sürükle: soldaki başı, sağdaki sonu belirler.'}
+    ed={buf,s:Math.min(s0||0,buf.duration),e:Math.min(e0||buf.duration,buf.duration),blob};drawWave();place();$('m3').textContent='Pembe kolları parmağınla sürükle: soldaki kaydın başlangıcı, sağdaki bitişi.'}
   catch(err){$('m3').textContent='Bu ses dosyası düzenlenemedi. Yine de kaydetmek için „Kaydet“e dokun.';ed={buf:null,blob}}
 }
 function drawWave(){const cv=$('cv'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;
@@ -970,7 +1014,7 @@ function drawWave(){const cv=$('cv'),r=cv.getBoundingClientRect(),dpr=devicePixe
   pk.forEach((m,i)=>{const h=Math.max(2*dpr,m/(mx||1)*H*.86);g.fillRect(i*2*dpr,(H-h)/2,1.2*dpr,h)})}
 function place(){if(!ed.buf)return;const D=ed.buf.duration;$('h1').style.left=ed.s/D*100+'%';$('h2').style.left=ed.e/D*100+'%';
   $('wv').style.background=`linear-gradient(90deg,var(--line) ${ed.s/D*100}%,var(--card) ${ed.s/D*100}% ${ed.e/D*100}%,var(--line) ${ed.e/D*100}%)`;
-  $('es').textContent='Baş '+fmt(ed.s);$('ee').textContent='Son '+fmt(ed.e);$('el').textContent='Süre '+fmt(ed.e-ed.s)}
+  $('es').textContent='Başlangıç '+fmt(ed.s);$('ee').textContent='Bitiş '+fmt(ed.e);$('el').textContent='Süre '+fmt(ed.e-ed.s)}
 let drag=null;
 $('wv').addEventListener('pointerdown',e=>{if(!ed||!ed.buf)return;stopEd();const r=$('wv').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*ed.buf.duration;
   drag=Math.abs(t-ed.s)<=Math.abs(t-ed.e)?'s':'e';$('wv').setPointerCapture(e.pointerId);move(e)});
@@ -985,6 +1029,7 @@ $('ePlay').addEventListener('click',()=>{if(!ed||!ed.buf)return;if(src){stopEd()
   const c=ac();src=c.createBufferSource();src.buffer=ed.buf;src.connect(c.destination);const t0=c.currentTime;src.start(0,ed.s,ed.e-ed.s);src.onended=stopEd;
   $('ePlay').textContent='■ Durdur';$('phd').hidden=false;const D=ed.buf.duration;
   const f=()=>{const p=ed.s+(c.currentTime-t0);$('phd').style.left=Math.min(p,ed.e)/D*100+'%';raf=requestAnimationFrame(f)};f()});
+$('eTrimT').addEventListener('click',()=>{$('trim').hidden=false;$('eTrimT').hidden=true;if(ed&&ed.buf){drawWave();place()}});
 $('eCancel').addEventListener('click',()=>{stopEd();editKey=null;openQ(cur.id)});
 $('eSave').addEventListener('click',async()=>{stopEd();$('eSave').disabled=true;$('m3').textContent='Kaydediliyor …';
   try{const old=editKey&&recs.find(r=>r.k==editKey);
