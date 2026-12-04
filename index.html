@@ -322,7 +322,6 @@ textarea.fld{min-height:110px;resize:vertical}
 </style>
     <div class="tts" id="tts">
       <button class="btn" id="say"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="sayl">Soruyu dinle</span></button>
-      <label><input type="checkbox" id="auto"> Cevaptan önce soruyu oku</label>
       <select id="vsel" aria-label="Türkçe ses" hidden></select>
     </div>
 
@@ -688,7 +687,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="4.2 · 04.12.2026";
+const SURUM="4.3 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -957,7 +956,6 @@ $('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]'
   try{if(['play','cut','del'].includes(a)&&!await need(i))return;if(a=='play'||a=='cut')await ensure(r)}catch(e){return}
   if(a=='lock'){try{await lockAction(i)}catch(e){$('m4').textContent='Olmadı: '+(e.message||e)}return}
   if(a=='play'){if(speaking){shush();return}if(act===i&&!au.paused){au.pause();return}useRec(i);await toStart();
-    if($('auto').checked&&voice&&au.currentTime-(r.s||0)<.2){await speak(cur.t);if(!$('sh').classList.contains('on')||act!==i)return;await new Promise(r=>setTimeout(r,400))}
     au.play().catch(()=>{})}
   if(a=='cut'){au.pause();editKey=r.k;edit(r.blob,r.s,r.e)}
   if(a=='del'){if(!b.dataset.s){sure(b,1,'Emin misin?');return}au.pause();b.textContent='Siliniyor …';
@@ -1232,7 +1230,7 @@ function loadVoices(){if(!SS)return;trv=SS.getVoices().filter(v=>/^tr([-_]|$)/i.
   $('tts').hidden=!voice}
 try{loadVoices();if(SS){SS.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}}catch(e){}
 $('vsel').addEventListener('change',e=>{voice=trv.find(v=>v.name==e.target.value)||voice;ls.set('voice',voice&&voice.name)});
-$('auto').checked=ls.get('auto',false);$('auto').addEventListener('change',e=>ls.set('auto',e.target.checked));
+
 function shush(){speaking=false;try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
 /* iPhone ilk heceyi yutmasın diye: önce sessiz kısa bir ısınma, araya küçük bir bekleme */
 /* iPhone sesli okumaya ancak bir dokunuşun içinde izin verir: her dokunuşta önce boş bir okuma ile kilidi açıyoruz */
