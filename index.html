@@ -197,7 +197,7 @@ textarea.fld{min-height:110px;resize:vertical}
         <b><span id="cnt">%0</span><small id="tot">tamam</small></b>
       </div>
     </div>
-    <div class="tabs" role="tablist"><button class="tab" id="t1" role="tab" aria-selected="true">Sorular</button><button class="tab" id="t3" role="tab" aria-selected="false">Kayıtlar</button><button class="tab" id="t2" role="tab" aria-selected="false">Profil</button></div>
+    <div class="tabs" role="tablist"><button class="tab" id="t3" role="tab" aria-selected="false">🎧 Dinle</button><button class="tab" id="t1" role="tab" aria-selected="true">🎙 Sorular</button><button class="tab" id="t2" role="tab" aria-selected="false">Profil</button></div>
   </div></header>
 
 <style>
@@ -234,7 +234,7 @@ textarea.fld{min-height:110px;resize:vertical}
 .lnk{background:none;border:0;color:var(--red);min-height:44px;font-size:14px}
 </style>
   <div id="vr" hidden style="padding-top:18px">
-    <section class="wrap"><button class="btn pri" id="prgo" style="width:100%;min-height:54px;margin-bottom:14px">Bu kişiden rastgele dinle</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
+    <section class="wrap"><button class="btn" id="prgo" style="width:100%;min-height:48px;margin-bottom:14px">🎲 Bu kişiden rastgele bir kayıt</button><p class="msg" id="prmsg" style="margin:-6px 2px 10px"></p></section>
     <section class="wrap hrec" id="prec">
     
     <div class="chips fch"></div>
@@ -380,7 +380,7 @@ textarea.fld{min-height:110px;resize:vertical}
 
 
     <button class="btn pri" id="rnx" hidden style="width:100%;margin-top:16px">Başka rastgele kayıt</button>
-    <div class="nav"><button class="btn" id="pv">‹ Önceki soru</button><button class="btn" id="nx">Sonraki soru ›</button></div>
+    <div class="nav nav3"><button class="btn" id="pv">‹ Önceki soru</button><button class="btn" id="rq">🎲 Rastgele soru</button><button class="btn" id="nx">Sonraki soru ›</button></div>
   </div>
 </section>
 
@@ -443,6 +443,11 @@ textarea.fld{min-height:110px;resize:vertical}
   <div id="tL" class="kvl"></div>
   <button type="button" class="btn pri" id="tX">Kapat</button>
 </form></div>
+
+<div class="lp" id="lp" hidden>
+  <div class="lpt"><span id="lpP"></span><b id="lpQ"></b><span id="lpS"></span><div class="lpb"><i id="lpBar"></i></div></div>
+  <div class="lpc"><button class="btn" id="lpPause" aria-label="Duraklat">⏸</button><button class="btn" id="lpNext" aria-label="Sonraki">⏭</button><button class="btn" id="lpX" aria-label="Kapat">✕</button></div>
+</div>
 
 <audio id="au" playsinline preload="metadata"></audio>
 
@@ -514,6 +519,15 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .clock{color:#ff5d5d}
 .hdl,.hdl::after{background:#ff6b9d}
 .saved{color:var(--ok);font-weight:800}
+.ri{padding:8px 10px 8px 8px}.ri .rp{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff6b9d,#ff8c42);color:#fff;font-size:18px;box-shadow:0 3px 0 #d9466f}
+.ri .rt{flex:1;display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:4px 0;min-height:48px}
+.ri.playing{box-shadow:0 0 0 3px #4d9fff,0 0 16px rgba(77,159,255,.5)}.ri.playing .rp{background:#4d9fff;box-shadow:0 3px 0 #2a6fd1}
+.lall{width:100%;min-height:56px;font-size:17px;margin-top:4px}
+.cch{margin-top:8px}.cch:empty{display:none}
+.lp{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:7;background:var(--card);border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.25),0 0 0 3px #4d9fff;padding:12px;display:flex;gap:10px;align-items:center;max-width:720px;margin:auto}
+.lpt{flex:1;display:grid;gap:2px}.lpt span{font-size:12px;color:var(--mut);font-weight:700}.lpt b{font:800 15px/1.3 Nunito,system-ui,sans-serif}
+.lpb{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.lpb i{display:block;height:100%;width:0;background:#4d9fff}
+.lpc{display:flex;gap:6px}.lpc .btn{width:46px;min-height:46px;padding:0;font-size:17px;border-radius:14px}
 .ti{background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 2px 0 var(--line);display:grid;gap:4px}
 .ti .tq{font-size:14px}.ti small{color:var(--mut);font-size:12px}.ti.tnew{box-shadow:0 0 0 3px #ff5d5d,0 0 14px rgba(255,93,93,.5)}
 .tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.tb .btn{min-height:38px;font-size:12.5px;padding:4px}
@@ -522,6 +536,7 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 @keyframes glow2{50%{box-shadow:0 0 0 3px #ffb03b,0 0 6px rgba(255,176,59,.5)}}
 .newb{background:#ff5d5d;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;margin-left:4px}
 html{touch-action:manipulation}
+.nav3{grid-template-columns:1fr 1fr 1fr;gap:6px}.nav3 .btn{font-size:13px;padding:6px 4px;min-height:52px;line-height:1.2}
 .btn.big{width:100%;min-height:64px;font-size:20px;border-radius:20px}.btn.big2{min-height:56px;font-size:17px}
 .lnk3{display:block;text-align:center;margin-top:6px;font-size:14px;color:var(--plum);text-decoration:underline;font-weight:800;cursor:pointer;padding:10px 0}
 .acts2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
@@ -621,7 +636,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="2.2 · 04.12.2026";
+const SURUM="2.6 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -688,7 +703,7 @@ const avHTML=p=>esc(ini(p));
 const saveP=p=>{P.set(p.id,p);const{id,...v}=p;return ref('persons/'+id).set(JSON.parse(JSON.stringify(v)))};
 
 /* ---- Ana sayfa ---- */
-function home(){
+function home(){plStop();
   $('home').hidden=false;$('person').hidden=true;$('vaultv').hidden=true;pid=null;kvId=null;VP.clear();renderHome();window.scrollTo(0,0)}
 function renderHome(){
   const ps=[...P.values()].sort((a,b)=>a.created-b.created);
@@ -700,10 +715,13 @@ function renderHome(){
 }
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dtr=s=>s?s.split('-').reverse().join('.'):'';
+function qcat(p,qid){p=p||{};if((p.extra||[]).some(e=>e.id==qid))return OWN;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.cat}return 'Diğer'}
+function catCol(name){for(const g of Object.values(GROUPS)){const i=g.C.findIndex(c=>c[0]==name);if(i>=0)return cc(i)}return '#8a8fa8'}
 function qtext(p,qid){const x=(p.extra||[]).find(e=>e.id==qid);if(x)return x.t;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.t}return 'Soru'}
 const allRecs=()=>[...M].map(([k,m])=>{const[p,q]=k.split(':');return{k,p,q,d:m.date||(m.created?dstr(new Date(m.created)):''),c:m.created,lock:m.lock,vault:m.vault}}).filter(x=>P.has(x.p));
 /* Tarih filtreli kayıt listesi – ana sayfada ve kişi sayfasında aynı */
-function recList(root,pred,showName,f0,auto){const st={f:f0||'hafta'},q=c=>root.querySelector(c);
+function recList(root,pred,showName,f0,auto){const st={f:f0||'hafta',c:''},q=c=>root.querySelector(c);
+  {const d=document.createElement('div');d.className='chips cch';q('.fch').after(d)}
   function range(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
     if(st.f=='bugun')return[dstr(n),dstr(n)];
     if(st.f=='hafta'){const w=(n.getDay()+6)%7;return[dstr(new Date(y,m,d-w)),dstr(new Date(y,m,d-w+6))]}
@@ -712,16 +730,54 @@ function recList(root,pred,showName,f0,auto){const st={f:f0||'hafta'},q=c=>root.
   function render(){
     q('.fch').innerHTML=[['bugun','Bugün'],['hafta','Bu hafta'],['ay','Bu ay'],['tumu','Tümü'],['aralik','Tarih seç']].map(([k,l])=>`<button class="chip" data-h="${k}" aria-pressed="${st.f==k}">${l}</button>`).join('');
     q('.rng2').hidden=st.f!='aralik';const r=range();
-    const it=allRecs().filter(x=>pred(x)&&(!r||(x.d>=r[0]&&x.d<=r[1]))).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+    const base=allRecs().filter(x=>pred(x)&&(!r||(x.d>=r[0]&&x.d<=r[1])));base.forEach(x=>x.cat=qcat(P.get(x.p),x.q));
+    const cats=[...new Set(base.map(x=>x.cat))];if(st.c&&!cats.includes(st.c))st.c='';
+    q('.cch').innerHTML=cats.length>1?[['','Tüm konular'],...cats.map(c=>[c,c])].map(([k,l])=>`<button class="chip" data-cc="${esc(k)}" aria-pressed="${st.c==k}" ${k?`style="--c:${catCol(k)}"`:''}>${esc(l)}</button>`).join(''):'';
+    const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
-    q('.rl').innerHTML=it.length?it.slice(0,150).map(x=>{const p=P.get(x.p);return `<button class="ri" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button>`}).join('')
+    st.items=it;
+    q('.rl').innerHTML=it.length?(it.length>1?'<button class="btn pri lall" data-all>▶ Hepsini sırayla dinle</button>':'')+it.slice(0,150).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span>${showName?esc(full(p)):''}</span></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
+  q('.cch').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
   q('.fch').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){st.f=b.dataset.h;render()}});
   q('.r1').addEventListener('change',render);q('.r2').addEventListener('change',render);
-  q('.rl').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;unlock();go(b.dataset.p);openQ(b.dataset.q,b.dataset.k,auto)});
+  q('.rl').addEventListener('click',e=>{
+    if(e.target.closest('[data-all]')){lunlock();playList(st.items.slice(0,150),0,true);return}
+    const row=e.target.closest('.ri');if(!row)return;
+    if(e.target.closest('[data-play]')){const x=st.items.find(x=>x.k==row.dataset.k);if(PL&&PL.items.length==1&&PL.items[0].k==row.dataset.k){plStop();return}lunlock();playList([x],0,false);return}
+    if(e.target.closest('[data-open]')){plStop();unlock();go(row.dataset.p);openQ(row.dataset.q,row.dataset.k,auto)}});
   return{render}}
 const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)openP(p,0,ptab)};
-const RL={h:recList($('hrec'),x=>!x.vault,true),p:recList($('prec'),x=>!x.vault&&x.p==pid,false),v:recList($('vrec'),x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)),true,'tumu',true)};
+/* ---- Dinleme çalar: tek kayıt ya da „hepsini sırayla“ (her cevaptan önce soru okunur) ---- */
+const lau=new Audio();lau.setAttribute('playsinline','');let PL=null,lurl=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function lunlock(){lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
+async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a=await getAudio(ridOf(k));let by=a.bytes;
+  if(m.lock){let dk;
+    if(admPriv)dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));
+    else if(m.v==3&&VP.has(m.vault)){const o=VP.get(m.vault);dk=await crypto.subtle.decrypt(RSA,o.key,ub64(o.adm?m.wa:m.wv))}
+    else throw new Error('kilitli');
+    by=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(m.iv)},await aesWith(new Uint8Array(dk),'decrypt'),by)}
+  return{blob:new Blob([by],{type:m.type||a.type||'audio/mp4'}),s:m.s||0,e:m.e||null}}
+function markRow(k){document.querySelectorAll('.ri.playing').forEach(r=>r.classList.remove('playing'));if(k)document.querySelectorAll(`.ri[data-k="${CSS.escape(k)}"]`).forEach(r=>r.classList.add('playing'))}
+function playList(items,i,ask){plStop();if(!items.length)return;au.pause();PL={items,i,ask};$('lp').hidden=false;plStep()}
+async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
+  const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
+  try{if(P0.ask){$('lpS').textContent='Soru okunuyor …';if(voice)await speak(qt);else await sleep(2500);if(PL!==P0)return;await sleep(500)}
+    $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
+    if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;
+    await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
+    lau.currentTime=pb.s||0;await lau.play();$('lpS').textContent=''}
+  catch(e){if(PL!==P0)return;$('lpS').textContent=/kilitli/.test(e.message)?'Kasadaki kayıt – atlandı':'Bu kayıt açılamadı';await sleep(1500);plDone()}}
+function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;P0.i++;if(P0.i>=P0.items.length){plStop();return}$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},800)}
+function plStop(){PL=null;lau.pause();try{shush()}catch(e){}$('lp').hidden=true;markRow(null)}
+lau.addEventListener('timeupdate',()=>{if(!PL||lau.src==SIL)return;const s=PL.s||0,e=PL.e||lau.duration;if(isFinite(e)&&e>s)$('lpBar').style.width=Math.min(100,(lau.currentTime-s)/(e-s)*100)+'%';if(PL.e&&lau.currentTime>=PL.e-0.03&&!lau.paused){lau.pause();plDone()}});
+lau.addEventListener('ended',()=>{if(PL&&lau.src!=SIL)plDone()});
+lau.addEventListener('play',()=>{if(PL)$('lpPause').textContent='⏸'});lau.addEventListener('pause',()=>{if(PL)$('lpPause').textContent='▶'});
+$('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();return}if(lau.paused)lau.play().catch(()=>{});else lau.pause()});
+$('lpNext').addEventListener('click',()=>{if(!PL)return;try{shush()}catch(e){}lau.pause();PL.done=false;plDone()});
+$('lpX').addEventListener('click',plStop);
+const RL={h:recList($('hrec'),x=>!x.vault,true),p:recList($('prec'),x=>!x.vault&&x.p==pid,false,'tumu'),v:recList($('vrec'),x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)),true,'tumu',true)};
 function hrender(){RL.h.render();rpRender();kRender();admRender()}
 
 /* Rastgele dinle */
@@ -742,7 +798,7 @@ $('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
 
 /* ---- Kişi sayfası ---- */
-function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:keep||1);window.scrollTo(0,0)}
+function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:keep||([...AQ].some(k=>k.startsWith(id+':'))?3:1));window.scrollTo(0,0)}
 function head(){const p=per();$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
   const n=done(pid),t=qs().length;$('cnt').textContent='%'+pct(n,t);$('tot').textContent='tamam';
   $('arc').setAttribute('stroke-dasharray',(t?n/t*106.8:0).toFixed(1)+' 107')}
@@ -753,7 +809,7 @@ $('t1').addEventListener('click',()=>tab(1));$('t3').addEventListener('click',()
 function vis(){return qs().filter(q=>(cat==-1||q.ci==cat)&&(fil=='hepsi'||(fil=='tamam')==AQ.has(ak(pid,q.id)))&&(!term||q.t.toLocaleLowerCase('tr').includes(term)))}
 function list(){
   const hasOwn=(per().extra||[]).length;
-  $('st').innerHTML=[['hepsi','Hepsi'],['bos','Cevapsız'],['tamam','Cevaplanan']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${fil==k}">${l}</button>`).join('');
+  $('st').innerHTML=[['tamam','Cevaplanan'],['bos','Cevapsız'],['hepsi','Hepsi']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${fil==k}">${l}</button>`).join('');
   $('cats').innerHTML=[[-1,'Tüm konular'],...G(per()).C.map((c,i)=>[i,c[0]]),...(hasOwn?[[99,OWN]]:[])].map(([i,l])=>`<button class="chip" data-c="${i}" aria-pressed="${cat==i}" ${i>=0?`style="--c:${cc(i)}"`:''}>${esc(l)}</button>`).join('');
   let last='',h='';const all=qs();
   for(const q of vis()){if(q.cat!=last){h+=`<div class="grp" style="--c:${cc(q.ci)}">${esc(q.cat)}</div>`;last=q.cat}
@@ -786,7 +842,7 @@ const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();i
 function state(s){$('sRec').hidden=s!='sRec';$('sEdit').hidden=s!='sEdit';$('sNone').hidden=s!='sNone';$('sHas').hidden=s!='sNone'||!recs.length;$('tts').style.display=s=='sNone'?'':'none'}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let recs=[],act=null,editKey=null;
-async function openQ(id,key,auto){
+async function openQ(id,key,auto){plStop();
   stopAll();cur=qs().find(q=>q.id==id);if(!cur)return;const all=qs();
   $('meta').textContent=($('home').hidden&&$('vaultv').hidden?'':full(per())+' · ')+`${cur.cat} · ${all.indexOf(cur)+1} / ${all.length}`;$('qt').textContent=cur.t;
   $('m4').textContent='';$('m1').textContent='Soruyu oku, sonra rahatça cevapla. Kaydı duraklatıp devam ettirebilirsin.';editKey=null;
@@ -799,6 +855,7 @@ $('cl').addEventListener('click',closeQ);$('ov').addEventListener('click',closeQ
 function step(d){const all=qs(),i=all.indexOf(cur);openQ(all[(i+d+all.length)%all.length].id)}
 $('rnx').addEventListener('click',()=>{if(rpool)playRandom(rpool.pool,rpool.msgEl)});
 $('pv').addEventListener('click',()=>{rpool=null;step(-1)});$('nx').addEventListener('click',()=>{rpool=null;step(1)});
+$('rq').addEventListener('click',()=>{rpool=null;const all=qs().filter(q=>q.id!=cur.id),open=all.filter(q=>!AQ.has(ak(pid,q.id))),pool=open.length?open:all;if(pool.length)openQ(pool[Math.floor(Math.random()*pool.length)].id)});
 document.addEventListener('keydown',e=>{if(!$('sh').classList.contains('on')||rec)return;if(e.key=='Escape')closeQ()});
 
 /* Kayıtlar ve oynatıcı */
