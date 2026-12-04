@@ -565,7 +565,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="1.5 · 04.12.2026";
+const SURUM="1.7 · 04.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -634,7 +634,7 @@ function home(){
 function renderHome(){
   const ps=[...P.values()].sort((a,b)=>a.created-b.created);
   $('ppl').innerHTML=(ps.length?ps.map(p=>{const n=done(p.id),t=qs(p).length;
-    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · %${t?Math.round(n/t*100):0} tamamlandı</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
+    return `<button class="pc" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}</span><span style="flex:1"><b>${esc(full(p))}</b><span>${esc(G(p).s)} · ${t} soru · %${t?Math.round(n/t*100):0}</span><span class="bar"><i style="width:${t?n/t*100:0}%"></i></span></span></button>`}).join('')
     :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
     +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
   hrender();
@@ -678,7 +678,7 @@ function playRandom(pool,msgEl){const it=allRecs().filter(x=>!x.lock&&pool(x.p))
 $('rgo').addEventListener('click',()=>{const s=new Set(rsel);playRandom(p=>!s.size||s.has(p),$('rmsg'))});
 $('prgo').addEventListener('click',()=>{const me=pid;playRandom(p=>p==me,$('prmsg'))});
 $('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p);if(e.target.id=='addp'){$('fP').reset();$('nG').value='buyuk';$('dP').classList.add('on');$('nN').focus()}});
-$('fP').addEventListener('submit',async e=>{e.preventDefault();const p={id:'p'+Date.now(),name:$('nN').value.trim(),sur:$('nS').value.trim(),grp:$('nG').value,created:Date.now(),extra:[],hid:[]};await saveP(p);$('dP').classList.remove('on');openP(p.id,true)});
+$('fP').addEventListener('submit',async e=>{e.preventDefault();const p={id:'p'+Date.now(),name:$('nN').value.trim(),sur:$('nS').value.trim(),grp:$('nG').value,created:Date.now(),extra:[],hid:[]};await saveP(p);$('dP').classList.remove('on');home()});
 $('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
 
