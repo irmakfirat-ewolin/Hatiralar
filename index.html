@@ -689,7 +689,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="4.7 · 05.12.2026";
+const SURUM="4.8 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -817,7 +817,7 @@ const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)open
 const lau=new Audio();lau.setAttribute('playsinline','');let PL=null,lurl=null;
 const LMIN=5;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function lunlock(){try{ttsUnlock()}catch(e){}qunlock();lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
+function lunlock(){try{ttsUnlock()}catch(e){}lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
 async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a=await getAudio(ridOf(k));let by=a.bytes;
   if(m.lock){let dk;
     if(admPriv)dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));
@@ -830,7 +830,10 @@ function playList(items,i,ask,shuf){PL=null;if(lau.src!=SIL&&!lau.paused)lau.pau
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
-  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';if(voice||(GT&&GT.key)){await speak(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
+  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';let gd=false;
+      if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u)gd=await plQ(P0,u)}catch(e){console.warn('Google ses',e)}if(PL!==P0)return;await sleep(300)}
+      if(gd){}else if(voice){speaking=true;await speakSS(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
+    if(P0.done)return;
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
     if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;P0.d=pb.d;
     await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
@@ -839,10 +842,16 @@ async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){
 function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;
   if(P0.shuf){const n=P0.items.length;let j=Math.floor(Math.random()*n);if(n>1)while(j==P0.i)j=Math.floor(Math.random()*n);P0.i=j;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},900);return}
   P0.i++;if(P0.i>=P0.items.length){plStop();return}$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},800)}
+/* Soru, kayıtla aynı ses çalarda (lau) çalınır: iPhone'da açılmış olan tek çalar bu */
+let qStop=null;
+function plQ(P0,u){return new Promise(res=>{if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));P0.qa=true;speaking=true;
+  let ok=false;const fin=v=>{if(ok)return;ok=true;P0.qa=false;speaking=false;qStop=null;lau.removeEventListener('ended',onE);lau.removeEventListener('error',onX);res(v)};
+  const onE=()=>fin(true),onX=()=>fin(false);lau.addEventListener('ended',onE);lau.addEventListener('error',onX);qStop=()=>{lau.pause();fin(true)};
+  lau.src=lurl;lau.playbackRate=1;const p=lau.play();if(p)p.catch(()=>fin(false))})}
 function plStop(){PL=null;lau.pause();try{shush()}catch(e){}$('lp').hidden=true;markRow(null)}
-lau.addEventListener('timeupdate',()=>{if(!PL||lau.src==SIL)return;const s=PL.s||0,e=PL.e||lau.duration;if(isFinite(e)&&e>s)$('lpBar').style.width=Math.min(100,(lau.currentTime-s)/(e-s)*100)+'%';if(PL.e&&lau.currentTime>=PL.e-0.03&&!lau.paused){lau.pause();plDone()}});
-lau.addEventListener('ended',()=>{if(PL&&lau.src!=SIL)plDone()});
-track(lau,()=>PL&&PL.items[PL.i]?PL.items[PL.i].k:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
+lau.addEventListener('timeupdate',()=>{if(!PL||PL.qa||lau.src==SIL)return;const s=PL.s||0,e=PL.e||lau.duration;if(isFinite(e)&&e>s)$('lpBar').style.width=Math.min(100,(lau.currentTime-s)/(e-s)*100)+'%';if(PL.e&&lau.currentTime>=PL.e-0.03&&!lau.paused){lau.pause();plDone()}});
+lau.addEventListener('ended',()=>{if(PL&&!PL.qa&&lau.src!=SIL)plDone()});
+track(lau,()=>PL&&!PL.qa&&PL.items[PL.i]?PL.items[PL.i].k:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
 lau.addEventListener('play',()=>{if(PL)$('lpPause').textContent='⏸'});lau.addEventListener('pause',()=>{if(PL)$('lpPause').textContent='▶'});
 $('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();return}if(lau.paused)lau.play().catch(()=>{});else lau.pause()});
 $('lpNext').addEventListener('click',()=>{if(!PL)return;try{shush()}catch(e){}lau.pause();PL.done=false;plDone()});
@@ -1262,7 +1271,7 @@ function ttsVis(){$('tts').hidden=!(voice||(GT&&GT.key))}
 try{loadVoices();if(SS){SS.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}}catch(e){}
 $('vsel').addEventListener('change',e=>{voice=trv.find(v=>v.name==e.target.value)||voice;ls.set('voice',voice&&voice.name)});
 
-function shush(){speaking=false;try{qau.pause()}catch(e){}try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
+function shush(){speaking=false;if(qStop)try{qStop()}catch(e){}try{qau.pause()}catch(e){}try{SS&&SS.cancel()}catch(e){}$('sayl').textContent='Soruyu dinle'}
 /* iPhone ilk heceyi yutmasın diye: önce sessiz kısa bir ısınma, araya küçük bir bekleme */
 /* iPhone sesli okumaya ancak bir dokunuşun içinde izin verir: her dokunuşta önce boş bir okuma ile kilidi açıyoruz */
 let ttsOk=false,spoke=false;
@@ -1301,7 +1310,7 @@ const rTxt=r=>String(r).replace('.',',')+'×';
 function applyRate(){for(const a of [au,lau]){a.defaultPlaybackRate=rate;a.playbackRate=rate;a.preservesPitch=true;a.webkitPreservesPitch=true}
   document.querySelectorAll('[data-rate]').forEach(b=>b.textContent=(b.classList.contains('spd2')?'':'Hız ')+rTxt(rate))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];ls.set('rate',rate);applyRate()});
-for(const a of [au,lau])a.addEventListener('play',()=>{if(a.playbackRate!==rate)a.playbackRate=rate});
+for(const a of [au,lau])a.addEventListener('play',()=>{if(a===lau&&PL&&PL.qa){a.playbackRate=1;return}if(a.playbackRate!==rate)a.playbackRate=rate});
 applyRate();
 document.addEventListener('change',e=>{if(e.target.matches('[data-askq]')){ls.set('askQ',e.target.checked);document.querySelectorAll('[data-askq]').forEach(i=>i.checked=e.target.checked)}});
 document.querySelectorAll('[data-askq]').forEach(i=>i.checked=askQ());
