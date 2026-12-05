@@ -689,7 +689,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="4.9 · 05.12.2026";
+const SURUM="5.0 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -817,7 +817,7 @@ const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)open
 const lau=new Audio();lau.setAttribute('playsinline','');let PL=null,lurl=null;
 const LMIN=5;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function lunlock(){try{ttsUnlock()}catch(e){}acUnlock();lau.muted=true;if(!lau.src)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
+function lunlock(){try{ttsUnlock()}catch(e){}acUnlock();PL=null;lau.pause();lau.muted=true;if(lau.src!=SIL)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
 async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a=await getAudio(ridOf(k));let by=a.bytes;
   if(m.lock){let dk;
     if(admPriv)dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));
