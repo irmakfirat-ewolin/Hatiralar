@@ -528,6 +528,7 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .ri{padding:8px 10px 8px 8px}.ri .rp{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff6b9d,#ff8c42);color:#fff;font-size:18px;box-shadow:0 3px 0 #d9466f}
 .ri .rt{flex:1;display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:4px 0;min-height:48px}
 .ri{position:relative}.ri .rt{padding-bottom:22px}.ri .red{position:absolute;right:10px;bottom:7px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:800 11.5px/1 Nunito,system-ui,sans-serif;padding:5px 9px;border-radius:10px}
+.lnkb{margin-top:12px;padding:12px;border-radius:16px;border:2px dashed var(--line);display:grid;gap:4px}.lnkb span{font-size:13px;color:var(--mut)}.lnkb .btn{justify-self:start;min-height:40px;padding:0 16px}.lnkb.on{border-style:solid;border-color:#4d9fff;background:light-dark(#eef5ff,#1d2a4d)}
 .ri.playing{box-shadow:0 0 0 3px #4d9fff,0 0 16px rgba(77,159,255,.5)}.ri.playing .rp{background:#4d9fff;box-shadow:0 3px 0 #2a6fd1}
 .lmore{width:100%;min-height:52px;font-size:16px;margin-top:10px;background:var(--card,#fff)}
 .lall{width:100%;min-height:56px;font-size:17px;margin-top:4px}
@@ -692,7 +693,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.7 · 05.12.2026";
+const SURUM="5.8 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -701,7 +702,7 @@ const SURUM="5.7 · 05.12.2026";
    audio/{kayıt}            → ses dosyası (base64 parçalar; şifreliyse şifreli hâli)
    admin                    → yönetici açık anahtarı + şifreli gizli anahtar */
 let fdb=null,fauth=null,synced=0,subs=[];
-const P=new Map(),A=new Set(),M=new Map(),R=new Map(),T=new Map(),PLY=new Map();let GT=null,qurl=null;
+const P=new Map(),A=new Set(),M=new Map(),R=new Map(),T=new Map(),PLY=new Map(),LK=new Set();let GT=null,qurl=null;
 const playTxt=rid=>{const n=PLY.get(rid)||0;return n?`🎧 ${n} kez dinlendi`:'🎧 henüz dinlenmedi'};let AQ=new Set();
 const reidx=()=>{AQ=new Set([...A].map(k=>k.split(':').slice(0,2).join(':')))};
 const b64=buf=>{const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
@@ -740,6 +741,7 @@ function startSync(){stopSync();synced=0;$('boot').hidden=false;
   on('recs',s=>{A.clear();M.clear();R.clear();const v=s.val()||{};
     for(const p in v)for(const q in v[p])for(const r in v[p][q]){const k=p+':'+q+':'+r,m=v[p][q][r];A.add(k);R.set(k,m);M.set(k,{date:m.date||'',created:m.created||0,lock:!!m.lock,vault:m.vault||''})}
     reidx();if(synced<2)synced++;refresh()});
+  on('links',s=>{LK.clear();const v=s.val()||{};for(const p in v)for(const q in v[p])if(v[p][q])LK.add(p+':'+q);refresh();if($('sh').classList.contains('on')&&cur)rrender()});
   on('plays',s=>{PLY.clear();const v=s.val()||{};for(const id in v)PLY.set(id,+v[id]||0);document.querySelectorAll('[data-pc]').forEach(el=>el.textContent=playTxt(el.dataset.pc))});
   on('trash',s=>{T.clear();const v=s.val()||{};for(const id in v)T.set(id,{id,...v[id]});if(!$('home').hidden)admRender();if($('dT').classList.contains('on'))tRender()});
   on('vaults',s=>{V.clear();const v=s.val()||{};for(const id in v)V.set(id,{id,...v[id],pubB:ub64(v[id].pub),wpD:decW(v[id].wp)});vaultSweep();if(!$('home').hidden)renderHome()});
@@ -789,6 +791,13 @@ const dtr=s=>s?s.split('-').reverse().join('.'):'';
 function qcat(p,qid){p=p||{};if((p.extra||[]).some(e=>e.id==qid))return OWN;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.cat}return 'Diğer'}
 function catCol(name){for(const g of Object.values(GROUPS)){const i=g.C.findIndex(c=>c[0]==name);if(i>=0)return cc(i)}return '#8a8fa8'}
 function qtext(p,qid){const x=(p.extra||[]).find(e=>e.id==qid);if(x)return x.t;for(const g of Object.values(GROUPS)){const q=g.base.find(q=>q.id==qid);if(q)return q.t}return 'Soru'}
+/* Birleştirilen sorular: kayıtlar ayrı kalır, listede tek satır olur ve arka arkaya çalar */
+function linkGroup(list){const out=[],G=new Map(),all=allRecs();
+  for(const x of list){const g0=x.p+':'+x.q;if(!LK.has(g0)){out.push(x);continue}if(G.has(g0))continue;
+    const parts=all.filter(y=>y.p==x.p&&y.q==x.q).sort((a,b)=>(a.d||'').localeCompare(b.d||'')||a.c-b.c);
+    if(parts.length<2){out.push(x);continue}
+    const g={...x,k:parts[0].k,parts:parts.map(y=>y.k),lock:parts.every(y=>y.lock),d:parts.map(y=>y.d).sort().pop()};G.set(g0,g);out.push(g)}
+  return out}
 const allRecs=()=>[...M].map(([k,m])=>{const[p,q]=k.split(':');return{k,p,q,d:m.date||(m.created?dstr(new Date(m.created)):''),c:m.created,lock:m.lock,vault:m.vault}}).filter(x=>P.has(x.p));
 /* Tarih filtreli kayıt listesi – ana sayfada ve kişi sayfasında aynı */
 function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:'',ps:new Set()},q=c=>root.querySelector(c);
@@ -807,10 +816,10 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
       if(st.ps.size)base=base.filter(x=>st.ps.has(x.p))}base.forEach(x=>x.cat=qcat(P.get(x.p),x.q));
     const cats=[...new Set(base.map(x=>x.cat))];if(st.c&&!cats.includes(st.c))st.c='';
     q('.cch:not(.pch)').innerHTML=cats.length>1?[['','Tüm konular'],...cats.map(c=>[c,c])].map(([k,l])=>`<button class="chip" data-cc="${esc(k)}" aria-pressed="${st.c==k}" ${k?`style="--c:${catCol(k)}"`:''}>${esc(l)}</button>`).join(''):'';
-    const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+    const it=linkGroup(base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c));
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
     st.items=it;
-    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,st.open?150:LMIN).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-play><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span><small class="pcnt" data-pc="${esc(ridOf(x.k))}">${playTxt(ridOf(x.k))}</small></span><span class="d">${esc(dtr(x.d))}</span></button><button class="red" data-open aria-label="Düzenle">✏️ Düzenle</button></div>`}).join('')+(it.length>LMIN?`<button class="btn lmore" data-more>${st.open?'▲ Listeyi kapat':`▼ Bütün kayıtları göster (${Math.min(it.length,150)})`}</button>`:'')
+    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,st.open?150:LMIN).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-play><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span><small class="pcnt" data-pc="${esc(ridOf(x.k))}">${playTxt(ridOf(x.k))}</small>${x.parts?`<small class="pcnt">🔗 ${x.parts.length} kayıt birleşik</small>`:''}</span><span class="d">${esc(dtr(x.d))}</span></button><button class="red" data-open aria-label="Düzenle">✏️ Düzenle</button></div>`}).join('')+(it.length>LMIN?`<button class="btn lmore" data-more>${st.open?'▲ Listeyi kapat':`▼ Bütün kayıtları göster (${Math.min(it.length,150)})`}</button>`:'')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   if(people)q('.pch').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const k=b.dataset.pp;if(!k)st.ps.clear();else st.ps.has(k)?st.ps.delete(k):st.ps.add(k);render()});
   q('.cch:not(.pch)').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
@@ -842,17 +851,19 @@ function markRow(k){document.querySelectorAll('.ri.playing').forEach(r=>r.classL
 function playList(items,i,ask,shuf){PL=null;if(lau.src!=SIL&&!lau.paused)lau.pause();if(speaking)shush();if(!items.length){plStop();return}au.pause();PL={items,i,ask,shuf};$('lp').hidden=false;plStep()}
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
-  const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
-  try{if(P0.ask&&askQ()){$('lpS').textContent=GT&&GT.key?'Soru hazırlanıyor …':'Soru okunuyor …';let gd=false;
+  const cont=P0.cont;P0.cont=false;if(!cont)P0.pi=0;const key=x.parts?x.parts[P0.pi]:x.k;P0.cur=key;
+  const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'')+(x.parts?` · 🔗 ${P0.pi+1}/${x.parts.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
+  try{if(!cont&&P0.ask&&askQ()){$('lpS').textContent=GT&&GT.key?'Soru hazırlanıyor …':'Soru okunuyor …';let gd=false;
       if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u){qErr='';if(lunP){await Promise.race([lunP,sleep(1500)]);lunP=null;await sleep(250);if(PL!==P0)return}$('lpS').textContent='Soru okunuyor …';gd=await acPlay(u,P0);if(PL!==P0)return;if(!gd)gd=await plQ(P0,u)}}catch(e){qErr=(e&&e.message)||'hata'}if(PL!==P0)return;await sleep(300)}
       if(gd){}else if(GT&&GT.key){$('lpS').textContent='🔇 Soru çalınamadı ('+qErr+')';await sleep(2500)}else if(voice){speaking=true;await speakSS(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
     if(P0.done)return;
-    $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
+    $('lpS').textContent='Yükleniyor …';const pb=await playable(key);if(PL!==P0)return;
     if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(pb.blob);lau.src=lurl;P0.s=pb.s;P0.e=pb.e;P0.d=pb.d;
     await new Promise(r=>{if(lau.readyState>0)r();else lau.addEventListener('loadedmetadata',r,{once:true})});if(PL!==P0)return;
     lau.currentTime=pb.s||0;await lau.play();$('lpS').textContent=''}
   catch(e){if(PL!==P0)return;$('lpS').textContent=/kilitli/.test(e.message)?'Kasadaki kayıt – atlandı':'Bu kayıt açılamadı';await sleep(1500);plDone()}}
 function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;
+  {const x=P0.items[P0.i];if(x&&x.parts&&P0.pi<x.parts.length-1){P0.pi++;P0.cont=true;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},400);return}}
   if(P0.shuf){const n=P0.items.length;let j=Math.floor(Math.random()*n);if(n>1)while(j==P0.i)j=Math.floor(Math.random()*n);P0.i=j;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},900);return}
   P0.i++;if(P0.i>=P0.items.length)P0.i=0;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},800)}
 /* Soru, kayıtla aynı ses çalarda (lau) çalınır: iPhone'da açılmış olan tek çalar bu */
@@ -878,7 +889,7 @@ function plQ(P0,u){return new Promise(res=>{if(lurl)URL.revokeObjectURL(lurl);lu
 function plStop(){PL=null;lau.pause();try{shush()}catch(e){}$('lp').hidden=true;markRow(null)}
 lau.addEventListener('timeupdate',()=>{if(!PL||PL.qa||lau.src==SIL)return;const s=PL.s||0,e=PL.e||lau.duration;if(isFinite(e)&&e>s)$('lpBar').style.width=Math.min(100,(lau.currentTime-s)/(e-s)*100)+'%';if(PL.e&&lau.currentTime>=PL.e-0.03&&!lau.paused){lau.pause();plDone()}});
 lau.addEventListener('ended',()=>{if(PL&&!PL.qa&&lau.src!=SIL)plDone()});
-track(lau,()=>PL&&!PL.qa&&PL.items[PL.i]?PL.items[PL.i].k:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
+track(lau,()=>PL&&!PL.qa&&PL.cur?PL.cur:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
 lau.addEventListener('play',()=>{if(PL)$('lpPause').textContent='⏸'});lau.addEventListener('pause',()=>{if(PL)$('lpPause').textContent='▶'});
 $('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();return}if(lau.paused)lau.play().catch(()=>{});else lau.pause()});
 function plSkip(d){if(!PL||PL.qa||speaking||lau.src==SIL||!isFinite(lau.duration))return;const s=PL.s||0,e=PL.e||lau.duration;lau.currentTime=Math.max(s,Math.min(e-0.3,lau.currentTime+d))}
@@ -979,7 +990,8 @@ function rrender(){
     <div class="pl"><button class="pp" data-a="play" aria-label="Oynat"><svg viewBox="0 0 24 24">${r.lock&&!r.open?LOCK:PLAY}</svg></button>
     <div class="sk"><input type="range" data-a="seek" min="0" max="1000" value="0" aria-label="Konum"><div class="tm"><span class="tc">0:00</span><span class="td">${r.dur?fmt(r.dur):''}</span></div></div></div>
     <div class="pcnt" data-pc="${esc(ridOf(r.k))}" style="margin-top:6px">${playTxt(ridOf(r.k))}</div>
-    <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?(r.v==3?'🔓 Kasadan çıkar':'Şifreyi kaldır'):'🔒 Kasaya koy'}</button><button class="btn" data-a="del">🗑 Sil</button></div></div>`).join('')}
+    <div class="rcb"><label>Tarih <input type="date" data-a="date" value="${esc(r.date||'')}"></label><button class="btn" data-a="cut">✂ Kes</button><button class="btn" data-a="lock">${r.lock?(r.v==3?'🔓 Kasadan çıkar':'Şifreyi kaldır'):'🔒 Kasaya koy'}</button><button class="btn" data-a="del">🗑 Sil</button></div></div>`).join('')
+    +(recs.length>1?(LK.has(ak(pid,cur.id))?`<div class="lnkb on"><b>🔗 Bu kayıtlar birleşik</b><span>Dinlerken arka arkaya, tek kayıt gibi çalar.</span><button class="btn" id="lnk">Ayır</button></div>`:`<div class="lnkb"><b>🔗 Kayıtları birleştir</b><span>Dinlerken arka arkaya, tek kayıt gibi çalar. Kayıtlar ve tarihleri değişmez.</span><button class="btn" id="lnk">Birleştir</button></div>`):'')}
 const row=i=>$('recs').querySelector(`.rc[data-i="${i}"]`);
 function icons(){recs.forEach((r,i)=>{const el=row(i);if(el)el.querySelector('svg').innerHTML=r.lock&&!r.open?LOCK:(i===act&&!au.paused)?PAUSE:PLAY})}
 /* Kesim kayıttan silinmez: sadece başlangıç (s) ve bitiş (e) noktası saklanır */
@@ -1004,7 +1016,7 @@ async function toStart(){const r=recs[act];await meta1();const[s,e]=span(r);if(a
 async function ensure(r){if(r.lock?r.enc:r.blob)return;$('m4').textContent='Ses yükleniyor …';
   try{const a=await getAudio(ridOf(r.k));if(r.lock)r.enc=a.bytes;else r.blob=new Blob([a.bytes],{type:r.type||a.type||'audio/mp4'});$('m4').textContent=''}
   catch(e){$('m4').textContent='Ses yüklenemedi: '+e.message;throw e}}
-$('recs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.rc').dataset.i,a=b.dataset.a,wasPl=act===i&&!au.paused;
+$('recs').addEventListener('click',async e=>{if(e.target.closest('#lnk')){const r=ref('links/'+pid+'/'+cur.id);if(LK.has(ak(pid,cur.id)))await r.remove();else await r.set(true);return}const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.rc').dataset.i,a=b.dataset.a,wasPl=act===i&&!au.paused;
   if(a!='play'||!wasPl)au.pause();
   if(a=='play'&&!wasPl)unlock();
   const r=recs[i];
