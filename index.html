@@ -187,10 +187,10 @@ textarea.fld{min-height:110px;resize:vertical}
       <div><h1 id="pnm"></h1><p id="psub"></p></div>
       <div class="ring" aria-label="İlerleme">
         <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="#f3a6d6" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 107"/></svg>
-        <b><span id="cnt">%0</span><small id="tot">tamam</small></b>
+        <b><span id="cnt">0</span><small id="tot">cevap</small></b>
       </div>
     </div>
-    <div class="tabs" role="tablist"><button class="tab" id="t3" role="tab" aria-selected="false">🎧 Dinle</button><button class="tab" id="t1" role="tab" aria-selected="true">🎙 Kaydet</button><button class="tab" id="t2" role="tab" aria-selected="false">Profil</button></div>
+    <div class="tabs" role="tablist"><button class="tab" id="t3" role="tab" aria-selected="false" hidden>🎧 Dinle</button><button class="tab" id="t1" role="tab" aria-selected="true">🎙 Kaydet</button><button class="tab" id="t2" role="tab" aria-selected="false">Profil</button></div>
   </div></header>
 
 <style>
@@ -547,6 +547,8 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .pst{flex:none;display:flex;gap:8px}.sv{display:grid;justify-items:center;min-width:66px;padding:6px 8px;border-radius:14px;background:light-dark(#f6f1ff,#1d2245)}
 .sv b{font:800 19px/1.1 Nunito,system-ui,sans-serif!important;color:var(--ink);white-space:nowrap}.sv small{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
 .pc .bar{margin-top:8px}
+.pc{--s:1}.pc.pc{padding:calc(10px*var(--s)) 12px;gap:calc(14px*var(--s))}.pc.pc .av{width:calc(52px*var(--s));height:calc(52px*var(--s));font-size:calc(22px*var(--s))}
+.pc.pc b{font-size:calc(19px*var(--s))!important}.pc .sv{min-width:calc(66px*var(--s));padding:calc(6px*var(--s)) calc(8px*var(--s))}.pc .sv small{font-size:calc(11px*var(--s))}.pc .bar{height:calc(9px*var(--s));margin-top:calc(8px*var(--s))}.pc .med{transform:scale(var(--s))}
 @media(max-width:360px){.sv{min-width:56px;padding:5px 6px}.sv b{font-size:16px!important}}.med{position:absolute;right:-10px;bottom:-8px;z-index:2;font-style:normal;font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .pc.m0{box-shadow:0 0 0 3px #f5c518,0 4px 0 var(--line)}.pc.m1{box-shadow:0 0 0 3px #c0c7d2,0 4px 0 var(--line)}.pc.m2{box-shadow:0 0 0 3px #cd7f32,0 4px 0 var(--line)}.pc .av{width:52px;height:52px;font-size:22px}.pc{padding:10px 12px;min-height:0}
 #addp{justify-self:start;min-height:40px;font-size:14.5px;padding:6px 18px;border-radius:14px}
@@ -690,7 +692,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.4 · 05.12.2026";
+const SURUM="5.7 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -763,6 +765,7 @@ const ak=(p,q)=>p+':'+q;
 const durTxt=s=>{s=Math.round(s||0);if(s<60)return s+' sn';const m=Math.round(s/60);if(m<60)return m+' dk';return Math.floor(m/60)+' sa '+(m%60)+' dk'};
 const pct=(n,t)=>{if(!t||!n)return '0';const v=n/t*100;return v<10?v.toFixed(1).replace('.',','):String(Math.round(v))};
 const done=(p)=>qs(P.get(p)).filter(q=>AQ.has(ak(p,q.id))).length;
+const maxDone=()=>{let m=0;P.forEach(p=>{m=Math.max(m,done(p.id))});return m};
 const avHTML=p=>esc(ini(p));
 const saveP=p=>{P.set(p.id,p);const{id,...v}=p;return ref('persons/'+id).set(JSON.parse(JSON.stringify(v)))};
 
@@ -772,9 +775,11 @@ function home(){plStop();
 function renderHome(){
   const D=new Map();R.forEach((m,k)=>{const id=k.split(':')[0];D.set(id,(D.get(id)||0)+(+m.dur||0))});
   const ps=[...P.values()].sort((a,b)=>(D.get(b.id)||0)-(D.get(a.id)||0)||a.created-b.created);
-  const MED=['🥇','🥈','🥉'];
+  const MED=['🥇','🥈','🥉'],NP=ps.length,RK=ps.map((p,i)=>i&&(D.get(p.id)||0)===(D.get(ps[i-1].id)||0)?null:i);for(let i=1;i<NP;i++)if(RK[i]==null)RK[i]=RK[i-1];
+  const MX=maxDone();
+  const SC=i=>NP>1?(1-0.45*RK[i]/(NP-1)).toFixed(3):1;
   $('ppl').innerHTML=(ps.length?ps.map((p,i)=>{const n=done(p.id),t=qs(p).length,d=D.get(p.id)||0,md=d>0&&i<3?MED[i]:'';
-    return `<button class="pc${md?' m'+i:''}" data-p="${esc(p.id)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}${md?`<i class="med">${md}</i>`:''}</span><span style="flex:1;min-width:0"><b>${esc(full(p))}</b><span class="bar"><i style="width:${t?Math.max(n?2:0,n/t*100):0}%"></i></span></span><span class="pst"><span class="sv"><b>%${pct(n,t)}</b><small>cevaplandı</small></span><span class="sv"><b>${durTxt(d)}</b><small>🎙 kayıt</small></span></span></button>`}).join('')
+    return `<button class="pc${md?' m'+i:''}" data-p="${esc(p.id)}" style="--s:${SC(i)}"><span class="av" style="background:${pcol(p)}">${avHTML(p)}${md?`<i class="med">${md}</i>`:''}</span><span style="flex:1;min-width:0"><b>${esc(full(p))}</b><span class="bar"><i style="width:${MX?Math.max(n?3:0,n/MX*100):0}%"></i></span></span><span class="pst"><span class="sv"><b>${n}</b><small>cevap</small></span><span class="sv"><b>${durTxt(d)}</b><small>🎙 kayıt</small></span></span></button>`}).join('')
     :'<p class="empty">Henüz kimse eklenmedi. Sesini saklamak istediğin ilk kişiyi ekle.</p>')
     +'<button class="btn pri" id="addp">+ Kişi ekle</button>';
   hrender();
@@ -896,11 +901,11 @@ $('nG').innerHTML=grpOpts;$('fg').innerHTML=grpOpts;
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
 
 /* ---- Kişi sayfası ---- */
-function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:keep||([...AQ].some(k=>k.startsWith(id+':'))?3:1));window.scrollTo(0,0)}
+function openP(id,prof,keep){pid=id;fil='hepsi';cat=-1;term='';$('q').value='';$('home').hidden=true;$('vaultv').hidden=true;$('person').hidden=false;tab(prof?2:1);window.scrollTo(0,0)}
 function head(){const p=per();{const has=[...A].some(k=>k.startsWith(p.id+':')),left=Math.max(1,Math.ceil((Math.max(p.last||0,p.created||Date.now())+PERSON_DAYS*864e5-Date.now())/864e5));$('pnote').hidden=has;if(!has)$('pnote').textContent=`Bu kişinin henüz kaydı yok. ${left} gün içinde kayıt yapılmazsa kişi kendiliğinden silinir.`}$('pav').innerHTML=avHTML(p);$('pav').style.background=pcol(p);$('pnm').textContent=full(p);$('psub').textContent=G(p).l;
-  const n=done(pid),t=qs().length;$('cnt').textContent='%'+pct(n,t);$('tot').textContent='tamam';
-  $('arc').setAttribute('stroke-dasharray',(t?n/t*106.8:0).toFixed(1)+' 107')}
-let ptab=1;function tab(n){ptab=n;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2);$('t3').setAttribute('aria-selected',n==3);$('vq').hidden=n!=1;$('vp').hidden=n!=2;$('vr').hidden=n!=3;head();n==1?list():n==2?prof():RL.p.render()}
+  const n=done(pid),t=qs().length;$('cnt').textContent=n;$('tot').textContent='cevap';const mx=maxDone();
+  $('arc').setAttribute('stroke-dasharray',(mx?n/mx*106.8:0).toFixed(1)+' 107')}
+let ptab=1;function tab(n){if(n==3)n=1;ptab=n;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2);$('t3').setAttribute('aria-selected',n==3);$('vq').hidden=n!=1;$('vp').hidden=n!=2;$('vr').hidden=n!=3;head();n==1?list():n==2?prof():RL.p.render()}
 
 $('t1').addEventListener('click',()=>tab(1));$('t3').addEventListener('click',()=>tab(3));$('t2').addEventListener('click',()=>tab(2));$('bk').addEventListener('click',home);
 
