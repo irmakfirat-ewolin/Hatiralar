@@ -527,6 +527,7 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .saved{color:var(--ok);font-weight:800}
 .ri{padding:8px 10px 8px 8px}.ri .rp{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff6b9d,#ff8c42);color:#fff;font-size:18px;box-shadow:0 3px 0 #d9466f}
 .ri .rt{flex:1;display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:4px 0;min-height:48px}
+.ri{position:relative}.ri .rt{padding-bottom:22px}.ri .red{position:absolute;right:10px;bottom:7px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:800 11.5px/1 Nunito,system-ui,sans-serif;padding:5px 9px;border-radius:10px}
 .ri.playing{box-shadow:0 0 0 3px #4d9fff,0 0 16px rgba(77,159,255,.5)}.ri.playing .rp{background:#4d9fff;box-shadow:0 3px 0 #2a6fd1}
 .lmore{width:100%;min-height:52px;font-size:16px;margin-top:10px;background:var(--card,#fff)}
 .lall{width:100%;min-height:56px;font-size:17px;margin-top:4px}
@@ -689,7 +690,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.3 · 05.12.2026";
+const SURUM="5.4 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -804,7 +805,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     const it=base.filter(x=>!st.c||x.cat==st.c).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
     q('.cnt2').textContent=it.length?it.length+' kayıt':'';
     st.items=it;
-    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,st.open?150:LMIN).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-open><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span><small class="pcnt" data-pc="${esc(ridOf(x.k))}">${playTxt(ridOf(x.k))}</small></span><span class="d">${esc(dtr(x.d))}</span></button></div>`}).join('')+(it.length>LMIN?`<button class="btn lmore" data-more>${st.open?'▲ Listeyi kapat':`▼ Bütün kayıtları göster (${Math.min(it.length,150)})`}</button>`:'')
+    q('.rl').innerHTML=it.length?`<div class="two lrow"><button class="btn pri lall" data-all>▶ Sırayla dinle</button><button class="btn lall" data-shuf>🎲 Rastgele dinle</button></div><label class="askq"><input type="checkbox" data-askq ${askQ()?'checked':''}> Cevaplardan önce soruyu sesli oku</label>`+it.slice(0,st.open?150:LMIN).map(x=>{const p=P.get(x.p);return `<div class="ri${PL&&PL.items[PL.i]&&PL.items[PL.i].k==x.k?' playing':''}" data-p="${esc(x.p)}" data-q="${esc(x.q)}" data-k="${esc(x.k)}"><button class="rp" data-play aria-label="Dinle">▶</button><button class="rt" data-play><span class="t"><b>${esc(qtext(p,x.q))}</b><span class="own" style="color:${pcol(p)}">${showName?esc(full(p)):''}</span><small class="pcnt" data-pc="${esc(ridOf(x.k))}">${playTxt(ridOf(x.k))}</small></span><span class="d">${esc(dtr(x.d))}</span></button><button class="red" data-open aria-label="Düzenle">✏️ Düzenle</button></div>`}).join('')+(it.length>LMIN?`<button class="btn lmore" data-more>${st.open?'▲ Listeyi kapat':`▼ Bütün kayıtları göster (${Math.min(it.length,150)})`}</button>`:'')
       :`<p class="empty">${P.size?'Bu zaman aralığında kayıt yok.':'Kişi ekleyince kayıtlar burada görünür.'}</p>`}
   if(people)q('.pch').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const k=b.dataset.pp;if(!k)st.ps.clear();else st.ps.has(k)?st.ps.delete(k):st.ps.add(k);render()});
   q('.cch:not(.pch)').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){st.c=b.dataset.cc;render()}});
