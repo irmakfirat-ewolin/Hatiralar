@@ -689,7 +689,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.0 · 05.12.2026";
+const SURUM="5.1 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -718,8 +718,14 @@ async function getAudio(rid){const c=await cget(rid);if(c)return c;
   const out={bytes:ub64(Array.from({length:v.n},(_,i)=>v.c['p'+i]).join('')),type:v.type};await cput(rid,out);return out}
 async function dropAudio(rid){await ref('audio/'+rid).remove();await cdel(rid)}
 
+/* Kayıtlı soruların seslerini önceden bu telefona indir – dinlerken bekleme olmasın */
+let qpfRun=false,qpfKey='';
+async function qPrefetch(){if(qpfRun||!GT||!GT.key)return;const key=GT.key+(GT.v||'')+A.size;if(key===qpfKey)return;qpfRun=true;qpfKey=key;
+  try{const set=new Set();A.forEach(k=>{const[p,q]=k.split(':');set.add(qtext(P.get(p)||{},q))});const L=[...set];let i=0;
+    const W=async()=>{while(i<L.length){const t=L[i++];try{await qBytes(t)}catch(e){}}};await Promise.all([W(),W(),W()])}
+  finally{qpfRun=false}}
 function refresh(){
-  if(synced<2)return;$('boot').hidden=true;vaultSweep();personSweep();
+  if(synced<2)return;$('boot').hidden=true;setTimeout(qPrefetch,1500);vaultSweep();personSweep();
   if(!$('home').hidden)renderHome();
   else if(!$('vaultv').hidden){if(!V.has(kvId)){home();return}vRender()}
   else{if(pid&&!P.has(pid)){if($('sh').classList.contains('on'))closeQ();home();return}
@@ -734,7 +740,7 @@ function startSync(){stopSync();synced=0;$('boot').hidden=false;
   on('plays',s=>{PLY.clear();const v=s.val()||{};for(const id in v)PLY.set(id,+v[id]||0);document.querySelectorAll('[data-pc]').forEach(el=>el.textContent=playTxt(el.dataset.pc))});
   on('trash',s=>{T.clear();const v=s.val()||{};for(const id in v)T.set(id,{id,...v[id]});if(!$('home').hidden)admRender();if($('dT').classList.contains('on'))tRender()});
   on('vaults',s=>{V.clear();const v=s.val()||{};for(const id in v)V.set(id,{id,...v[id],pubB:ub64(v[id].pub),wpD:decW(v[id].wp)});vaultSweep();if(!$('home').hidden)renderHome()});
-  on('cfg/tts',s=>{GT=s.val();ttsVis();if(!$('home').hidden)admRender()});
+  on('cfg/tts',s=>{GT=s.val();ttsVis();setTimeout(qPrefetch,1500);if(!$('home').hidden)admRender()});
   on('admin',s=>{const v=s.val();ADM=v?{pub:ub64(v.pub),wp:decW(v.wp),wr:decW(v.wr),created:v.created}:null;if(!ADM)admPriv=null;if(!$('home').hidden)admRender()})}
 function stopSync(){subs.forEach(r=>r.off());subs=[]}
 function denied(err){stopSync();$('boot').hidden=true;showLogin(/permission/i.test(err&&err.message||'')?'Bu hesabın uygulamaya erişim izni yok. Yöneticiye sor.':'Bağlantı hatası: '+(err&&err.message||''));try{fauth.signOut()}catch(e){}}
@@ -830,8 +836,8 @@ function playList(items,i,ask,shuf){PL=null;if(lau.src!=SIL&&!lau.paused)lau.pau
 function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.length),true,true)}
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
-  try{if(P0.ask&&askQ()){$('lpS').textContent='Soru okunuyor …';let gd=false;
-      if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u){qErr='';gd=await acPlay(u,P0);if(PL!==P0)return;if(!gd)gd=await plQ(P0,u)}}catch(e){qErr=(e&&e.message)||'hata'}if(PL!==P0)return;await sleep(300)}
+  try{if(P0.ask&&askQ()){$('lpS').textContent=GT&&GT.key?'Soru hazırlanıyor …':'Soru okunuyor …';let gd=false;
+      if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u){qErr='';$('lpS').textContent='Soru okunuyor …';gd=await acPlay(u,P0);if(PL!==P0)return;if(!gd)gd=await plQ(P0,u)}}catch(e){qErr=(e&&e.message)||'hata'}if(PL!==P0)return;await sleep(300)}
       if(gd){}else if(GT&&GT.key){$('lpS').textContent='🔇 Soru çalınamadı ('+qErr+')';await sleep(2500)}else if(voice){speaking=true;await speakSS(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
     if(P0.done)return;
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
