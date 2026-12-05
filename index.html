@@ -452,7 +452,7 @@ textarea.fld{min-height:110px;resize:vertical}
 
 <div class="lp" id="lp" hidden>
   <div class="lpt"><span id="lpP"></span><b id="lpQ"></b><span id="lpS"></span><div class="lpb"><i id="lpBar"></i></div></div>
-  <div class="lpc"><button class="btn spd2" data-rate type="button">1×</button><button class="btn" id="lpPause" aria-label="Duraklat">⏸</button><button class="btn" id="lpNext" aria-label="Sonraki">⏭</button><button class="btn" id="lpX" aria-label="Kapat">✕</button></div>
+  <div class="lpc"><button class="btn spd2" data-rate type="button">1×</button><button class="btn sk" id="lpBk" aria-label="10 saniye geri">↺10</button><button class="btn" id="lpPause" aria-label="Duraklat">⏸</button><button class="btn sk" id="lpFw" aria-label="10 saniye ileri">10↻</button><button class="btn" id="lpNext" aria-label="Sonraki">⏭</button><button class="btn" id="lpX" aria-label="Kapat">✕</button></div>
 </div>
 
 <audio id="au" playsinline preload="metadata"></audio>
@@ -557,7 +557,7 @@ h1,h2,h3,.q,.pc b,.grp{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;l
 .vwarn{margin:10px 0 0!important;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.55);font-weight:800;font-size:14px!important;color:#3b2a00!important;display:inline-block}
 .safe{position:absolute;right:max(4vw,12px);top:calc(env(safe-area-inset-top) + 34px);width:96px;height:90px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
 .lp{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:7;background:var(--card);border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.25),0 0 0 3px #4d9fff;padding:12px;display:flex;gap:10px;align-items:center;max-width:720px;margin:auto}
-.lpt{flex:1;display:grid;gap:2px}.lpt span{font-size:12px;color:var(--mut);font-weight:700}.lpt b{font:800 15px/1.3 Nunito,system-ui,sans-serif}
+body:has(#lp:not([hidden])){padding-bottom:190px}.lp{flex-wrap:wrap}.lpt{flex:1 1 100%;display:grid;gap:2px}.lpc{width:100%;justify-content:space-between}.lpc .sk{font-size:14px;font-weight:800}.lpt span{font-size:12px;color:var(--mut);font-weight:700}.lpt b{font:800 15px/1.3 Nunito,system-ui,sans-serif}
 .lpb{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.lpb i{display:block;height:100%;width:0;background:#4d9fff}
 .lpc{display:flex;gap:6px}.lpc .btn{width:46px;min-height:46px;padding:0;font-size:17px;border-radius:14px}
 .ti{background:var(--card);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 2px 0 var(--line);display:grid;gap:4px}
@@ -689,7 +689,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.2 · 05.12.2026";
+const SURUM="5.3 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -815,7 +815,7 @@ function recList(root,pred,showName,f0,auto,people){const st={f:f0||'hafta',c:''
     if(e.target.closest('[data-all]')){lunlock();playList(st.items.slice(0,150),0,true);return}
     if(e.target.closest('[data-shuf]')){const it=st.items.filter(x=>!x.lock||admPriv||(x.vault&&VP.has(x.vault)));if(it.length)shuffle(it);return}
     const row=e.target.closest('.ri');if(!row)return;
-    if(e.target.closest('[data-play]')){const x=st.items.find(x=>x.k==row.dataset.k);if(PL&&PL.items.length==1&&PL.items[0].k==row.dataset.k){plStop();return}lunlock();playList([x],0,true);return}
+    if(e.target.closest('[data-play]')){if(PL&&PL.items[PL.i]&&PL.items[PL.i].k==row.dataset.k){plStop();return}const L=st.items.slice(0,150),ix=L.findIndex(x=>x.k==row.dataset.k);if(ix<0)return;lunlock();playList(L,ix,true);return}
     if(e.target.closest('[data-open]')){plStop();unlock();go(row.dataset.p);openQ(row.dataset.q,row.dataset.k,auto)}});
   return{render}}
 const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)openP(p,0,ptab)};
@@ -848,7 +848,7 @@ async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){
   catch(e){if(PL!==P0)return;$('lpS').textContent=/kilitli/.test(e.message)?'Kasadaki kayıt – atlandı':'Bu kayıt açılamadı';await sleep(1500);plDone()}}
 function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;
   if(P0.shuf){const n=P0.items.length;let j=Math.floor(Math.random()*n);if(n>1)while(j==P0.i)j=Math.floor(Math.random()*n);P0.i=j;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},900);return}
-  P0.i++;if(P0.i>=P0.items.length){plStop();return}$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},800)}
+  P0.i++;if(P0.i>=P0.items.length)P0.i=0;$('lpS').textContent='';setTimeout(()=>{if(PL===P0)plStep()},800)}
 /* Soru, kayıtla aynı ses çalarda (lau) çalınır: iPhone'da açılmış olan tek çalar bu */
 let qStop=null,qErr='';
 /* Web Audio: dokunuşta bir kere açılır, sonra soruları güvenle çalar */
@@ -875,6 +875,8 @@ lau.addEventListener('ended',()=>{if(PL&&!PL.qa&&lau.src!=SIL)plDone()});
 track(lau,()=>PL&&!PL.qa&&PL.items[PL.i]?PL.items[PL.i].k:null,()=>{const s=PL.s||0,e=PL.e||(isFinite(lau.duration)?lau.duration:(PL.d?s+PL.d:0));return[s,Math.max(e,s)]});
 lau.addEventListener('play',()=>{if(PL)$('lpPause').textContent='⏸'});lau.addEventListener('pause',()=>{if(PL)$('lpPause').textContent='▶'});
 $('lpPause').addEventListener('click',()=>{if(!PL)return;if(speaking){shush();return}if(lau.paused)lau.play().catch(()=>{});else lau.pause()});
+function plSkip(d){if(!PL||PL.qa||speaking||lau.src==SIL||!isFinite(lau.duration))return;const s=PL.s||0,e=PL.e||lau.duration;lau.currentTime=Math.max(s,Math.min(e-0.3,lau.currentTime+d))}
+$('lpBk').addEventListener('click',()=>plSkip(-10));$('lpFw').addEventListener('click',()=>plSkip(10));
 $('lpNext').addEventListener('click',()=>{if(!PL)return;try{shush()}catch(e){}lau.pause();PL.done=false;plDone()});
 $('lpX').addEventListener('click',plStop);
 const RL={h:recList($('hrec'),x=>!x.vault,true,'hafta',false,true),p:recList($('prec'),x=>!x.vault&&x.p==pid,false,'tumu'),v:recList($('vrec'),x=>x.vault==kvId&&(!vsel.size||vsel.has(x.p)),true,'tumu',true)};
