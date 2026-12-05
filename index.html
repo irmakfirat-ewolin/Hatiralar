@@ -689,7 +689,7 @@ const FB_CONFIG={
 /* Kod ekranının arkasındaki gizli aile hesabı (Firebase › Authentication › Nutzer).
    Şifresi: PIN_ON + kod  →  ör. Hatiralar#1999 */
 const AILE_MAIL="aile@hatiralar.app",PIN_ON="Hatiralar#";
-const SURUM="5.1 · 05.12.2026";
+const SURUM="5.2 · 05.12.2026";
 /* ======================================================== */
 
 /* ---- Bulut: Firebase Realtime Database ----
@@ -823,7 +823,8 @@ const go=p=>{if(!$('home').hidden||!$('vaultv').hidden)pid=p;else if(pid!=p)open
 const lau=new Audio();lau.setAttribute('playsinline','');let PL=null,lurl=null;
 const LMIN=5;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function lunlock(){try{ttsUnlock()}catch(e){}acUnlock();PL=null;lau.pause();lau.muted=true;if(lau.src!=SIL)lau.src=SIL;const p=lau.play();if(p)p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false});else lau.muted=false}
+function lunlock(){try{ttsUnlock()}catch(e){}acUnlock();PL=null;lau.pause();lau.muted=true;if(lau.src!=SIL)lau.src=SIL;const p=lau.play();lunP=p?p.then(()=>{if(lau.src==SIL)lau.pause();lau.muted=false}).catch(()=>{lau.muted=false}):null;if(!p)lau.muted=false}
+let lunP=null;
 async function playable(k){const m=R.get(k);if(!m)throw new Error('yok');const a=await getAudio(ridOf(k));let by=a.bytes;
   if(m.lock){let dk;
     if(admPriv)dk=await crypto.subtle.decrypt(RSA,admPriv,ub64(m.wa));
@@ -837,7 +838,7 @@ function shuffle(items){lunlock();playList(items,Math.floor(Math.random()*items.
 async function plStep(){const P0=PL;if(!P0)return;const x=P0.items[P0.i];if(!x){plStop();return}P0.done=false;P0.s=0;P0.e=null;
   const p=P.get(x.p)||{},qt=qtext(p,x.q);$('lpQ').textContent=qt;$('lpP').textContent=full(p)+(P0.shuf?' · 🎲 rastgele':P0.items.length>1?` · ${P0.i+1} / ${P0.items.length}`:'');$('lpBar').style.width='0%';$('lpPause').textContent='⏸';markRow(x.k);
   try{if(P0.ask&&askQ()){$('lpS').textContent=GT&&GT.key?'Soru hazırlanıyor …':'Soru okunuyor …';let gd=false;
-      if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u){qErr='';$('lpS').textContent='Soru okunuyor …';gd=await acPlay(u,P0);if(PL!==P0)return;if(!gd)gd=await plQ(P0,u)}}catch(e){qErr=(e&&e.message)||'hata'}if(PL!==P0)return;await sleep(300)}
+      if(GT&&GT.key){try{const u=await qBytes(qt);if(PL!==P0)return;if(u){qErr='';if(lunP){await Promise.race([lunP,sleep(1500)]);lunP=null;await sleep(250);if(PL!==P0)return}$('lpS').textContent='Soru okunuyor …';gd=await acPlay(u,P0);if(PL!==P0)return;if(!gd)gd=await plQ(P0,u)}}catch(e){qErr=(e&&e.message)||'hata'}if(PL!==P0)return;await sleep(300)}
       if(gd){}else if(GT&&GT.key){$('lpS').textContent='🔇 Soru çalınamadı ('+qErr+')';await sleep(2500)}else if(voice){speaking=true;await speakSS(qt);if(PL!==P0)return;if(!spoke){$('lpS').textContent='🔇 Soru sesli okunamadı – iPhone sessiz modda olabilir';await sleep(2200)}}else{$('lpS').textContent='Bu telefonda Türkçe ses yok – soruyu oku';await sleep(3000)}if(PL!==P0)return;await sleep(500)}
     if(P0.done)return;
     $('lpS').textContent='Yükleniyor …';const pb=await playable(x.k);if(PL!==P0)return;
@@ -852,7 +853,7 @@ function plDone(){const P0=PL;if(!P0||P0.done)return;P0.done=true;
 let qStop=null,qErr='';
 /* Web Audio: dokunuşta bir kere açılır, sonra soruları güvenle çalar */
 let actx=null;
-function acUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function acUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
   try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=new C()}if(actx.state!=='running')actx.resume();
     const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}}
 async function acPlay(u,P0){if(!actx)return false;
@@ -860,7 +861,8 @@ async function acPlay(u,P0){if(!actx)return false;
     const buf=await new Promise((ok,no)=>{const r=actx.decodeAudioData(u.slice().buffer,ok,no);if(r&&r.then)r.then(ok,no)});
     if(PL!==P0)return true;
     return await new Promise(res=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);let ok=false;
-      const fin=()=>{if(ok)return;ok=true;qStop=null;speaking=false;res(true)};
+      const sc=()=>{if(!ok&&actx.state!=='running'){try{actx.resume()}catch(e){}}};actx.addEventListener('statechange',sc);
+      const fin=()=>{if(ok)return;ok=true;actx.removeEventListener('statechange',sc);qStop=null;speaking=false;res(true)};
       qStop=()=>{try{s.stop()}catch(e){}fin()};s.onended=fin;speaking=true;s.start(0);$('lpPause').textContent='⏸';setTimeout(fin,buf.duration*1000+1500)})}
   catch(e){qErr=(e&&(e.name||e.message))||'hata';return false}}
 function plQ(P0,u){return new Promise(res=>{if(lurl)URL.revokeObjectURL(lurl);lurl=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));P0.qa=true;speaking=true;
